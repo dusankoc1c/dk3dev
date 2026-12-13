@@ -1,0 +1,3948 @@
+:root {
+    /* ---------- PALETA ----------
+       Ranije: ljubičasta baza + 3 neonske boje ravnopravno (cyan, magenta, amber).
+       Sada: neutralna grafitna baza + AMBER kao jedina dominanta (to je fosfor
+       monitora, tj. brend), a cyan i magenta su prigušeni i koriste se retko,
+       samo kao akcenti. Manje neona, više kontrasta tamo gde treba. */
+    /* Raspon je proširen: ranije su --void i --void-2 bili skoro
+       identični (#0F0F12 vs #16161A), pa se granice sekcija nisu videle.
+       Sada svaka sekcija ima prepoznatljiv ton. */
+    --void: #0A0A0D;
+    --void-2: #141418;
+    --void-3: #1D1D23;
+    --void-4: #2B2B33;
+    --paper: #ECE8E1;
+    --muted: rgba(236, 232, 225, .62);
+    --faint: rgba(236, 232, 225, .38);
+    --line: rgba(236, 232, 225, .12);
+
+    --amber: #FFB020;
+    --amber-soft: #FFD98C;
+    --cyan: #6BC3D4;
+    --magenta: #D9456B;
+
+    --hero-gray: #131316;
+
+    --f-display: 'Unbounded', sans-serif;
+    --f-mono: 'JetBrains Mono', monospace;
+    --f-term: 'VT323', monospace;
+    --f-pixel: 'Press Start 2P', monospace;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--void);
+    color: var(--paper);
+    font-family: var(--f-mono);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+
+    /* `overflow-x: hidden` pravi scroll kontejner i razbija `position: sticky`.
+       `clip` seče isto, bez scroll kontejnera. `hidden` je fallback. */
+    overflow-x: hidden;
+    overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+li {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+img,
+svg {
+    display: block;
+    max-width: 100%;
+}
+
+a {
+    color: inherit;
+}
+
+button {
+    font-family: inherit;
+}
+
+/* Zrno je sada STATIČNO. Animirano zrno preko fotografija je pravilo
+   vidljivo treperenje slika u sekciji projekata. */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    pointer-events: none;
+    opacity: .028;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+    }
+}
+
+/* ---------- shared ---------- */
+/* Mikro-labela: isti jezik kao dugmad (pilula, hairline obris, mono),
+   pa se heder, sekcije i dugmad drže zajedno. */
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--f-mono);
+    font-size: clamp(10px, 1.4vw, 11.5px);
+    letter-spacing: .08em;
+    padding: 7px 14px;
+    border: 1px solid rgba(236, 232, 225, .18);
+    border-radius: 999px;
+    color: var(--muted);
+}
+
+/* jedina tačka boje u labeli — dovoljno da se sekcija ne čita kao siva */
+.tag::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 8px rgba(255, 176, 32, .55);
+    flex: none;
+}
+
+/* Naglasak bez žutog markera: reč je punog tonaliteta (ostatak teksta je
+   prigušen), a ispod nje stoji tanka linija koja se "izvuče" pri učitavanju.
+   Kontrast dolazi od razlike u svetlini, ne od boje. */
+.mark {
+    color: var(--paper);
+    font-weight: 500;
+    position: relative;
+    white-space: normal;
+}
+
+.mark::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background: var(--amber);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .8s cubic-bezier(.16, 1, .3, 1) .5s;
+}
+
+.hero.is-booted .mark::after,
+.is-in .mark::after {
+    transform: scaleX(1);
+}
+
+/* ---------- DUGMIĆI ----------
+   Treći pokušaj: prva verzija je imala obojene hard-shadow blokove od
+   300px, druga uspravne pravougaonike sa razmaknutim verzalom. Sada:
+   zaobljena pilula, mala slova, bez žute — primarno je papirno belo
+   na tamnom, sekundarno samo hairline obris. */
+.btn {
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 13.5px;
+    letter-spacing: 0;
+    text-transform: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 14px 26px;
+    min-height: 48px;
+    border-radius: 999px;
+    text-decoration: none;
+    border: 1px solid transparent;
+    background: none;
+    cursor: pointer;
+    transition: background .25s ease, color .25s ease, border-color .25s ease, transform .25s cubic-bezier(.16, 1, .3, 1);
+}
+
+.btn i {
+    font-style: normal;
+    font-size: .95em;
+    transition: transform .3s cubic-bezier(.16, 1, .3, 1);
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn:hover i {
+    transform: translateX(3px);
+}
+
+.btn--primary {
+    background: var(--paper);
+    color: var(--void);
+    border-color: var(--paper);
+}
+
+.btn--primary:hover {
+    background: #FFFFFF;
+    border-color: #FFFFFF;
+}
+
+.btn--quiet {
+    background: transparent;
+    color: var(--paper);
+    border-color: rgba(236, 232, 225, .22);
+}
+
+.btn--quiet:hover {
+    border-color: rgba(236, 232, 225, .55);
+    background: rgba(236, 232, 225, .05);
+}
+
+.btn--quiet:hover i {
+    transform: translateY(3px);
+}
+
+/* stara klasa, ostavljena da ništa ne pukne ako je negde koristiš */
+.btn--ghost {
+    background: transparent;
+    color: var(--paper);
+    border-color: rgba(236, 232, 225, .22);
+}
+
+.btn--ghost:hover {
+    border-color: rgba(236, 232, 225, .55);
+}
+
+.btn--lg {
+    font-size: 14.5px;
+    padding: 17px 34px;
+    min-height: 54px;
+}
+
+@media (max-width:560px) {
+    .btn {
+        width: 100%;
+    }
+}
+
+/* ================= ULAZNE ANIMACIJE =================
+   Četiri varijante, bira se preko vrednosti atributa:
+     data-reveal          — podrazumevano, dizanje uz otvaranje
+     data-reveal="mask"   — naslov se otkriva odozdo naviše (clip-path),
+                            bez potrebe da se tekst deli na spanove
+     data-reveal="blur"   — pasus izlazi iz rasfokusa
+     data-reveal="line"   — element se otkriva slева nadesno
+
+   `--i` postavlja JS (redni broj među susedima), pa stavke iste
+   grupe ulaze kaskadno umesto sve odjednom. */
+.js-anim [data-reveal] {
+    --i: 0;
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+        opacity .75s cubic-bezier(.16, 1, .3, 1),
+        transform .75s cubic-bezier(.16, 1, .3, 1);
+    transition-delay: calc(var(--i) * 90ms);
+}
+
+.js-anim [data-reveal].is-in {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* --- naslovi: otkrivanje odozdo, uz blagi pomak --- */
+.js-anim [data-reveal="mask"] {
+    opacity: 1;
+    clip-path: inset(0 0 108% 0);
+    transform: translateY(.16em);
+    transition:
+        clip-path 1.05s cubic-bezier(.16, 1, .3, 1),
+        transform 1.05s cubic-bezier(.16, 1, .3, 1);
+    transition-delay: calc(var(--i) * 90ms);
+}
+
+.js-anim [data-reveal="mask"].is-in {
+    clip-path: inset(0 0 -12% 0);
+    transform: translateY(0);
+}
+
+/* --- pasusi: izlazak iz rasfokusa --- */
+.js-anim [data-reveal="blur"] {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(14px);
+    transition:
+        opacity .9s ease,
+        filter .9s ease,
+        transform .9s cubic-bezier(.16, 1, .3, 1);
+    transition-delay: calc(var(--i) * 90ms);
+}
+
+.js-anim [data-reveal="blur"].is-in {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+}
+
+/* --- otkrivanje sleva nadesno --- */
+.js-anim [data-reveal="line"] {
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 1s cubic-bezier(.16, 1, .3, 1);
+    transition-delay: calc(var(--i) * 90ms);
+}
+
+.js-anim [data-reveal="line"].is-in {
+    clip-path: inset(0 0 0 0);
+}
+
+/* Ako korisnik traži smanjenu animaciju — ili ako JS iz bilo kog razloga
+   ne stigne da doda .js-anim na <html> — sadržaj se prikazuje odmah.
+   Bez ovoga jedan JS izuzetak sakrije pola sajta trajno. */
+@media (prefers-reduced-motion: reduce) {
+
+    .js-anim [data-reveal],
+    .js-anim [data-reveal="mask"],
+    .js-anim [data-reveal="blur"],
+    .js-anim [data-reveal="line"] {
+        opacity: 1;
+        filter: none;
+        transform: none;
+        clip-path: none;
+        transition: none;
+    }
+}
+
+/* ---------- glitch: SAMO za velike naslove, nikad za tekst koji se čita ----------
+   Ranije je stajao i na intro naslovu preko duge rečenice, pa se tekst
+   nije video. Sada je efekat slabiji i primenjuje se namenski. */
+.glitch {
+    position: relative;
+    display: inline-block;
+    color: var(--paper);
+}
+
+.glitch::before,
+.glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    opacity: .55;
+}
+
+.glitch::before {
+    color: var(--cyan);
+    transform: translate(-1px, 0);
+    mix-blend-mode: screen;
+    animation: glitchA 7s infinite steps(1);
+}
+
+.glitch::after {
+    color: var(--magenta);
+    transform: translate(1px, 0);
+    mix-blend-mode: screen;
+    animation: glitchB 8s infinite steps(1);
+}
+
+@keyframes glitchA {
+
+    0%,
+    94%,
+    100% {
+        clip-path: inset(0 0 0 0);
+        transform: translate(-1px, 0);
+    }
+
+    95% {
+        clip-path: inset(20% 0 55% 0);
+        transform: translate(-4px, -1px);
+    }
+
+    97% {
+        clip-path: inset(62% 0 12% 0);
+        transform: translate(3px, 1px);
+    }
+}
+
+@keyframes glitchB {
+
+    0%,
+    93%,
+    100% {
+        clip-path: inset(0 0 0 0);
+        transform: translate(1px, 0);
+    }
+
+    94% {
+        clip-path: inset(48% 0 26% 0);
+        transform: translate(4px, -1px);
+    }
+
+    98% {
+        clip-path: inset(8% 0 68% 0);
+        transform: translate(-3px, 1px);
+    }
+}
+
+@media (prefers-reduced-motion:reduce),
+(max-width:760px) {
+
+    .glitch::before,
+    .glitch::after {
+        display: none;
+    }
+}
+
+/* ================= TOPBAR ================= */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px clamp(16px, 4vw, 48px);
+    background: rgba(15, 15, 18, .9);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+}
+
+.topbar__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: clamp(11px, 1.6vw, 14px);
+    letter-spacing: .02em;
+    text-decoration: none;
+    color: var(--paper);
+    white-space: nowrap;
+}
+
+.topbar__dot {
+    width: 9px;
+    height: 9px;
+    background: var(--amber);
+    border: 2px solid var(--paper);
+    flex: none;
+}
+
+.topbar__nav {
+    display: flex;
+    gap: clamp(10px, 2vw, 26px);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+}
+
+.topbar__nav a {
+    text-decoration: none;
+    position: relative;
+    padding-bottom: 2px;
+    white-space: nowrap;
+    color: var(--muted);
+    transition: color .2s ease;
+}
+
+.topbar__nav a:hover {
+    color: var(--paper);
+}
+
+.topbar__nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 0;
+    height: 2px;
+    background: var(--amber);
+    transition: width .25s ease;
+}
+
+.topbar__nav a:hover::after {
+    width: 100%;
+}
+
+.topbar__clock {
+    font-family: var(--f-term);
+    font-size: 19px;
+    color: var(--faint);
+}
+
+@media (max-width:640px) {
+    .topbar__clock {
+        display: none;
+    }
+
+    .topbar__nav {
+        gap: 10px;
+        font-size: 10px;
+        letter-spacing: .03em;
+    }
+}
+
+@media (max-width:400px) {
+    .topbar {
+        flex-wrap: wrap;
+    }
+
+    .topbar__nav {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+/* ---------- HERO ----------
+   Bez pune 42px mreže preko celog ekrana (to je bio najgenerički deo).
+   Umesto toga: jedna vertikalna linija uz levu ivicu, traka sa
+   lokacijom, i horizontalno pravilo koje deli naslov od teksta. */
+.hero {
+    min-height: 100vh;
+    min-height: 100svh;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: clamp(90px, 12vh, 130px) clamp(18px, 6vw, 80px) clamp(70px, 10vh, 96px);
+    background-color: var(--hero-gray);
+    background-image:
+        linear-gradient(rgba(236, 232, 225, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(236, 232, 225, .045) 1px, transparent 1px);
+    background-size: 42px 42px;
+    overflow: hidden;
+    /* mreža vrlo sporo klizi — dovoljno da se oseti da je slika živa,
+       a premalo da odvlači pažnju sa teksta */
+    animation: gridDrift 34s linear infinite;
+}
+
+@keyframes gridDrift {
+    from {
+        background-position: 0 0, 0 0;
+    }
+
+    to {
+        background-position: 42px 42px, 42px 42px;
+    }
+}
+
+/* difuzno svetlo koje polako putuje po pozadini */
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: -20%;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(38% 38% at 50% 50%, rgba(236, 232, 225, .055), transparent 70%);
+    animation: heroGlow 26s ease-in-out infinite;
+}
+
+@keyframes heroGlow {
+    0% {
+        transform: translate(-12%, -6%) scale(1);
+    }
+
+    50% {
+        transform: translate(14%, 8%) scale(1.18);
+    }
+
+    100% {
+        transform: translate(-12%, -6%) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion:reduce) {
+    .hero {
+        animation: none;
+    }
+
+    .hero::before {
+        animation: none;
+    }
+}
+
+/* ---------- POLJE TERMINA ----------
+   Reči raspoređene po sferi koja se polako okreće; JS računa projekciju
+   i po dubini postavlja `--s` (skala) i `--o` (prozirnost). Tekst ostaje
+   uspravan — rotira se raspored, ne slova. */
+.hero__field {
+    position: absolute;
+    top: 50%;
+    right: -12%;
+    width: min(1020px, 76%);
+    aspect-ratio: 1;
+    transform: translateY(-50%);
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 1.2s ease .5s;
+    /* Pošto polje sada seže duboko ulevo, leva ivica se stapa sa
+       pozadinom da reči ne prolaze kroz naslov i tagline. */
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 100%);
+}
+
+.hero.is-booted .hero__field {
+    opacity: 1;
+}
+
+.hero__field span {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-family: var(--f-mono);
+    font-size: 13px;
+    letter-spacing: .01em;
+    color: var(--paper);
+    white-space: nowrap;
+    will-change: transform, opacity;
+}
+
+/* poneka reč je istaknuta — daje polju hijerarhiju umesto ravne kaše */
+.hero__field span.is-key {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--amber);
+}
+
+@media (max-width:1100px) {
+    .hero__field {
+        right: -22%;
+        width: min(820px, 92%);
+    }
+}
+
+@media (max-width:760px) {
+    .hero__field {
+        top: auto;
+        bottom: -5%;
+        right: -26%;
+        width: 150%;
+        transform: none;
+        -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 26%);
+        mask-image: linear-gradient(180deg, transparent 0%, #000 26%);
+    }
+
+    .hero.is-booted .hero__field {
+        opacity: .55;
+    }
+
+    .hero__field span {
+        font-size: 11px;
+    }
+
+    .hero__field span.is-key {
+        font-size: 12.5px;
+    }
+}
+
+.hero__boot {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 clamp(20px, 6vw, 80px);
+    background: var(--hero-gray);
+    font-family: var(--f-term);
+    font-size: clamp(13px, 2.1vw, 21px);
+    color: var(--amber);
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .5s ease, visibility .5s ease;
+}
+
+.hero__boot .line {
+    margin: 2px 0;
+    opacity: 0;
+    overflow-wrap: break-word;
+}
+
+.hero__boot .ok {
+    color: var(--cyan);
+}
+
+.hero.is-booted .hero__boot {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.hero__main {
+    position: relative;
+    z-index: 3;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .6s ease .1s, transform .6s ease .1s;
+    max-width: 960px;
+    width: 100%;
+}
+
+.hero.is-booted .hero__main {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.hero__eyebrow {
+    font-family: var(--f-mono);
+    font-size: clamp(10px, 1.3vw, 12.5px);
+    letter-spacing: .06em;
+    color: var(--amber);
+    margin: 0 0 clamp(18px, 3vh, 30px);
+    overflow-wrap: break-word;
+}
+
+.hero__title {
+    position: relative;
+    font-family: var(--f-display);
+    font-weight: 900;
+    font-size: clamp(38px, 9vw, 138px);
+    line-height: .82;
+    letter-spacing: -.03em;
+    margin: 0 0 clamp(26px, 4.5vh, 42px);
+    display: flex;
+    flex-direction: column;
+}
+
+.hero__title>span {
+    display: block;
+    white-space: nowrap;
+}
+
+.hero__title-row {
+    margin-top: -.06em;
+}
+
+.hero__title .outline {
+    -webkit-text-stroke: 2px var(--paper);
+    color: transparent;
+}
+
+/* Svako slovo je zaseban <span class="ltr"> (pravi ga JS).
+   `--v` je blizina kursora, 0..1 — JS je postavlja po slovu. */
+.hero__title .ltr {
+    display: inline-block;
+    transform: translateY(calc(var(--v, 0) * -.07em));
+    /* alfa zavisi od --v: pri 0 senka je NEVIDLJIVA. Sa punom bojom i
+       pomerajem 0 obrisana slova bi bila popunjena i kad je kursor daleko. */
+    text-shadow:
+        calc(var(--v, 0) * 4px) 0 rgba(107, 195, 212, var(--v, 0)),
+        calc(var(--v, 0) * -4px) 0 rgba(217, 69, 107, var(--v, 0));
+    transition: transform .3s cubic-bezier(.16, 1, .3, 1), text-shadow .3s ease;
+    will-change: transform;
+}
+
+/* obrisana slova pri prolasku kursora dobiju amber ivicu */
+.hero__title .outline .ltr {
+    -webkit-text-stroke: calc(2px + var(--v, 0) * 1px) var(--paper);
+}
+
+.cursor {
+    display: inline-block;
+    width: .085em;
+    height: .74em;
+    background: var(--paper);
+    color: transparent;
+    overflow: hidden;
+    text-shadow: none;
+    margin-left: .05em;
+    vertical-align: -.04em;
+    animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+.hero__tagline {
+    font-size: clamp(15px, 1.55vw, 19px);
+    color: var(--muted);
+    max-width: 46ch;
+    margin: 0 0 clamp(28px, 4.5vh, 44px);
+    line-height: 1.65;
+    overflow-wrap: break-word;
+}
+
+.hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* --- donja linija hero sekcije --- */
+.hero__foot {
+    position: absolute;
+    left: clamp(18px, 6vw, 80px);
+    right: clamp(18px, 6vw, 80px);
+    bottom: clamp(20px, 3.5vh, 34px);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: .18em;
+    color: var(--faint);
+    opacity: 0;
+    transition: opacity .6s ease .6s;
+}
+
+.hero.is-booted .hero__foot {
+    opacity: 1;
+}
+
+.hero__foot-mid {
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+}
+
+.hero__scroll {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.hero__scroll i {
+    font-style: normal;
+    animation: scrollNudge 2s ease-in-out infinite;
+}
+
+@keyframes scrollNudge {
+
+    0%,
+    100% {
+        transform: translateY(0);
+        opacity: .6;
+    }
+
+    50% {
+        transform: translateY(4px);
+        opacity: 1;
+    }
+}
+
+/* ---------- MOBILNI ----------
+   Ranije: naslov od 9.2vw sa nowrap, dva dugmeta od 300px i tagline od
+   29px — sve se guralo i prelivalo. Sada tipografija ima realne
+   vrednosti za mali ekran, a dugmad idu jedno ispod drugog. */
+@media (max-width:640px) {
+    .hero {
+        padding: 26px 20px 48px;
+        min-height: 95svh;
+        justify-content: flex-start;
+        padding-top: 22vh;
+    }
+
+    .hero__main {
+        margin-top: -120px;
+        max-width: 100%;
+    }
+
+    .hero__title {
+        font-size: clamp(63px, 29.5vw, 68px);
+        line-height: 1.2;
+        margin-bottom: 42px;
+        text-align: center;
+    }
+
+    .hero__title-row {
+        font-size: clamp(36px, 17.5vw, 32px);
+    }
+
+    .hero__eyebrow {
+        display: none;
+        font-size: 10px;
+        margin-bottom: 14px;
+    }
+
+    .hero__tagline {
+        font-size: 20px;
+        line-height: 1.6;
+        max-width: none;
+        margin-bottom: 46px;
+        text-align: justify;
+    }
+
+    .hero__cta {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: 25px;
+    }
+
+    .hero__foot {
+        left: 20px;
+        right: 20px;
+        font-size: 9px;
+        letter-spacing: .12em;
+    }
+
+    .btn--primary {
+        min-height: 60px;
+        font-size: 20px;
+    }
+
+    .btn--quiet {
+        min-height: 60px;
+        font-size: 20px;
+    }
+
+    .hero__boot {
+        font-size: 12px;
+        padding: 0 20px;
+    }
+}
+
+@media (max-width:380px) {
+    .hero__title {
+        font-size: 30px;
+    }
+
+    .hero__foot span:first-child {
+        display: none;
+    }
+}
+
+/* ================= INTRO — spec lista ================= */
+.intro {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    padding: clamp(70px, 10vw, 130px) clamp(18px, 6vw, 80px);
+    border-top: 1px solid var(--line);
+}
+
+.intro__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 1220px;
+    margin: 0 auto;
+}
+
+/* tekst se drži leve polovine — desna strana je namerno prazna da bi se
+   videla tekstura ispod */
+.intro__col {
+    max-width: min(560px, 100%);
+}
+
+.intro__col {
+    min-width: 0;
+}
+
+.intro__prompt {
+    font-family: var(--f-mono);
+    font-size: clamp(15px, 1.9vw, 19px);
+    color: var(--amber);
+    margin-bottom: 18px;
+    letter-spacing: .04em;
+}
+
+.intro__headline {
+    font-family: var(--f-display);
+    font-weight: 900;
+    font-size: clamp(36px, 5.4vw, 54px);
+    line-height: 1.02;
+    letter-spacing: -.02em;
+    margin: 0 0 clamp(30px, 5vw, 52px);
+}
+
+/* druga linija je obrisana (outline) — kontrast bez neona */
+.intro__headline-alt {
+    -webkit-text-stroke: 1.5px var(--paper);
+    color: transparent;
+}
+
+/* --- lista sa bullet stavkama, u stilu spec tabele --- */
+.speclist {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line);
+}
+
+.speclist__item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: clamp(14px, 2.4vw, 26px);
+    align-items: start;
+    padding: clamp(18px, 2.6vw, 26px) clamp(8px, 1.6vw, 16px);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    transition: background .25s ease, padding-left .25s ease;
+}
+
+/* akcentna linija koja se izvlači sa leve strane na hover */
+.speclist__item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--amber);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform .3s cubic-bezier(.16, 1, .3, 1);
+}
+
+.speclist__item:hover {
+    background: rgba(236, 232, 225, .03);
+    padding-left: clamp(16px, 2.4vw, 26px);
+}
+
+.speclist__item:hover::before {
+    transform: scaleY(1);
+}
+
+.speclist__idx {
+    font-family: var(--f-pixel);
+    font-size: clamp(20px, 2.4vw, 23px);
+    color: var(--amber);
+    line-height: 1.6;
+    padding-top: 3px;
+    flex: none;
+}
+
+.speclist__body h3 {
+    font-family: var(--f-display);
+    font-weight: 700;
+    /* ranije je min bio veći od max (25px .. 21px), pa se vrednost
+       zaglavljivala na 25px na svakoj širini i nije skalirala */
+    font-size: clamp(18px, 2.2vw, 25px);
+    line-height: 1.25;
+    margin: 0 0 7px;
+    letter-spacing: -.01em;
+}
+
+.speclist__body p {
+    font-size: clamp(13px, 1.5vw, 14.5px);
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 0;
+    max-width: 52ch;
+}
+
+.speclist__status {
+    font-family: var(--f-mono);
+    font-size: clamp(10px, 1.3vw, 11.5px);
+    color: var(--cyan);
+    letter-spacing: .06em;
+    padding-top: 4px;
+    flex: none;
+    opacity: .55;
+    transition: opacity .25s ease;
+}
+
+.speclist__item:hover .speclist__status {
+    opacity: 1;
+}
+
+.intro__closer {
+    width: 150%;
+    margin-top: clamp(26px, 4vw, 40px);
+    font-family: var(--f-term);
+    font-size: clamp(30px, 3.4vw, 39px);
+    line-height: 1.4;
+    color: var(--paper);
+}
+
+/* ================= ZAJEDNIČKA TEKSTURA (intro + monitor) =================
+   Pozadina više nije element unutar intro sekcije nego sloj koji drži
+   obe sekcije. Zbog toga obe moraju da budu providne — inače bi svojom
+   bojom prekrile mrežu ispod sebe. */
+.textured {
+    position: relative;
+    background: var(--void);
+}
+
+/* OBLIK teksture.
+   Dva sloja maske se sabiraju (podrazumevano ponašanje kod više
+   mask slojeva), pa je vidljivo tamo gde važi PRVO ili DRUGO:
+     1. desna traka  — pravougaonik uz desnu ivicu
+     2. sve ispod intro sekcije — puna širina iza monitora
+   Rezultat: u intro sekciji uzan pravougaonik, u sekciji sa
+   monitorom pozadina preko cele širine. `--intro-h` postavlja JS. */
+.textured__bg {
+    --strip: clamp(280px, 32vw, 430px);
+    --intro-h: 0px;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    /* Prelazi su POSTEPENI, ne oštri rezovi. Sa tvrdim granicama je
+       tamo gde se traka širi u punu širinu nastajao vidljiv ugao u
+       obliku slova L — sada se obe ivice stapaju pa se ugao ne vidi. */
+    -webkit-mask-image:
+        linear-gradient(90deg,
+            transparent 0 calc(100% - var(--strip)),
+            #000 calc(100% - var(--strip) + 90px)),
+        linear-gradient(180deg,
+            transparent 0 calc(var(--intro-h) - 260px),
+            #000 var(--intro-h));
+    mask-image:
+        linear-gradient(90deg,
+            transparent 0 calc(100% - var(--strip)),
+            #000 calc(100% - var(--strip) + 90px)),
+        linear-gradient(180deg,
+            transparent 0 calc(var(--intro-h) - 260px),
+            #000 var(--intro-h));
+}
+
+/* gašenje pri dnu je odvojeno u svoj sloj — da se ne bije sa maskom
+   oblika iznad (dve maske na istom elementu se ne mogu ukrstiti) */
+.grid-clip {
+    position: absolute;
+    inset: 0;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 97%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 97%);
+}
+
+/* Kockice su opet pojedinačni elementi — svaka sa svojom nasumičnom
+   svetlinom i tonom, kao i pre. Promenjena je samo GUSTINA: ciljana
+   ćelija je 44px umesto 80px, uz gornju granicu broja elemenata. */
+.grid-field {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    gap: 3px;
+    padding: 3px;
+}
+
+/* Opacitet je podignut jer su kockice sitnije: na 44px je površina
+   skoro 3.5 puta manja nego na 80px, pa je isti procenat postao
+   nevidljiv (na 3.5% kockica je #121214 preko pozadine #0A0A0D). */
+.grid-field span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--paper);
+    opacity: .09;
+    transition: opacity .3s ease, transform .3s ease;
+}
+
+.grid-field span.is-lit {
+    opacity: .85 !important;
+    transform: scale(1.12);
+}
+
+/* svetlosna traka koja putuje naniže dok se skroluje */
+.textured__beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(236, 232, 225, .62), transparent);
+    transform: translateY(var(--beam-y, 0px));
+    opacity: 0;
+    transition: opacity .4s ease;
+}
+
+.textured__beam.is-on {
+    opacity: 1;
+}
+
+@media (max-width:900px) {
+
+    /* na telefonu nema mesta za usku traku — tekstura ide punom širinom
+       kroz obe sekcije */
+    .textured__bg {
+        --strip: 100%;
+    }
+
+    /* Pošto tekstura ide ispod celog teksta, tekstu treba podloga.
+       `.intro` ima z-index 1 i pravi svoj stacking kontekst, pa sloj sa
+       z-index:-1 pada IZA teksta ali i dalje IZNAD mreže. */
+    .intro::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: linear-gradient(180deg,
+                rgba(10, 10, 13, .45) 0%,
+                rgba(10, 10, 13, .86) 14%,
+                rgba(10, 10, 13, .86) 86%,
+                rgba(10, 10, 13, .45) 100%);
+    }
+
+    .speclist__body {
+        padding-right: 0;
+        margin-right: 0;
+        max-width: 100%;
+    }
+
+    .speclist__body h3 {
+        width: 110%;
+        font-size: clamp(24px, 2.2vw, 26px);
+    }
+
+    /* `width: 150%` je na telefonu izlazilo van ekrana */
+    .intro__closer {
+        width: 100%;
+        text-align: center;
+        font-size: clamp(31px, 6.4vw, 36px);
+    }
+
+    .speclist__body p {
+        color: rgba(236, 232, 225, .8);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .textured__beam {
+        display: none;
+    }
+
+    .grid-field span {
+        opacity: .13;
+    }
+}
+
+/* ================= OFFERINGS — native sticky monitor ================= */
+.offerings {
+    position: relative;
+    z-index: 1;
+    margin-top: 40px;
+    margin-bottom: 40px;
+    padding: 50px;
+    background: transparent;
+}
+
+.offerings__spacer {
+    position: relative;
+    height: 400vh;
+}
+
+.offerings__pin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 2.2vw, 26px);
+    padding: clamp(20px, 4vw, 40px) clamp(14px, 5vw, 60px);
+    overflow: hidden;
+}
+
+.offerings__intro-label {
+    text-align: center;
+    max-width: 100%;
+    flex: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: clamp(10px, 3vw, 34px);
+}
+
+.offerings__intro-label h2 {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: clamp(18px, 3.2vw, 38px);
+    line-height: 1.15;
+    margin: 0;
+}
+
+.offerings__stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 3.5vw, 56px);
+    width: 100%;
+    max-width: 1180px;
+    min-height: 0;
+    flex: 1 1 auto;
+}
+
+/* MONITOR — ravna verzija.
+   Ranije: debela plastika sa gradijentima, zaobljenjem od 24px, vratom i
+   postoljem, faseta i jakih senki. Uz hairline jezik ostatka sajta to je
+   izgledalo kao predmet iz drugog sajta. Sada: tanak obris, jedva vidljiva
+   podloga i ugaone oznake — isto kao okviri u ostalim sekcijama. */
+.monitor {
+    position: relative;
+    width: min(1100px, 92vw, calc((100svh - 300px) * 1.7));
+    min-width: 0;
+    flex: none;
+    margin-bottom: 26px;
+
+    transform: perspective(1600px) rotateX(2deg) rotateY(-4deg);
+    transition: transform .35s cubic-bezier(.16, 1, .3, 1);
+
+    background: rgba(10, 10, 13, .55);
+    border: 1px solid rgba(236, 232, 225, .16);
+    border-radius: 5px;
+    padding: clamp(9px, 1.2vw, 15px) clamp(9px, 1.2vw, 15px) clamp(28px, 3vw, 40px);
+    box-shadow: 0 34px 60px -34px rgba(0, 0, 0, .9);
+}
+
+/* ugaone oznake umesto postolja — isti detalj kao u sekciji "O meni" */
+.monitor::before,
+.monitor::after {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+}
+
+.monitor::before {
+    top: -1px;
+    left: -1px;
+    border-top: 1px solid rgba(236, 232, 225, .5);
+    border-left: 1px solid rgba(236, 232, 225, .5);
+}
+
+.monitor::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom: 1px solid rgba(236, 232, 225, .5);
+    border-right: 1px solid rgba(236, 232, 225, .5);
+}
+
+/* ventilacioni prorezi su bili deo plastike — nemaju smisla na ravnom okviru */
+.monitor__vents {
+    display: none;
+}
+
+.monitor__label {
+    position: absolute;
+    bottom: clamp(9px, 1.2vw, 14px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--f-mono);
+    font-size: clamp(9px, 1.1vw, 10.5px);
+    letter-spacing: .16em;
+    color: var(--faint);
+    white-space: nowrap;
+}
+
+.monitor__label::after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 7px var(--amber);
+    animation: ledPulse 3.4s ease-in-out infinite;
+}
+
+@keyframes ledPulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: .45;
+    }
+}
+
+.monitor__screen {
+    position: relative;
+    aspect-ratio: 4/3;
+    background: radial-gradient(circle at 50% 38%, #191921, #07070A 82%);
+    border-radius: 3px;
+    overflow: hidden;
+    box-shadow:
+        inset 0 0 0 1px rgba(236, 232, 225, .07),
+        inset 0 0 70px rgba(0, 0, 0, .8);
+}
+
+.monitor__screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .055) 0 1px, transparent 1px 3px);
+    mix-blend-mode: overlay;
+}
+
+.monitor__screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+        radial-gradient(130% 100% at 50% 48%, transparent 58%, rgba(0, 0, 0, .45) 100%),
+        linear-gradient(122deg,
+            rgba(255, 255, 255, .055) 0%,
+            rgba(255, 255, 255, .02) 16%,
+            rgba(255, 255, 255, 0) 34%);
+}
+
+/* Bio je pun beli bljesak preko ekrana. Sada je mek, difuzan sjaj koji
+   se povlači — primeti se da se slika promenila, ali ne udara u oko. */
+.monitor__flash {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background: radial-gradient(70% 55% at 50% 50%, rgba(255, 176, 32, .22), transparent 72%);
+    opacity: 0;
+}
+
+.monitor__flash.is-firing {
+    animation: softGlow .7s ease-out;
+}
+
+@keyframes softGlow {
+    0% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+.monitor__roll {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -40px;
+    height: 40px;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .06), transparent);
+    animation: rollBar 7s linear infinite;
+}
+
+@keyframes rollBar {
+    0% {
+        top: -40px;
+    }
+
+    100% {
+        top: 100%;
+    }
+}
+
+/* Prelaz između programa: umesto naglog glitcha sa seckanjem i belim
+   bljeskom — kratko pojačanje sjaja ekrana, kao kad CRT osveži sliku. */
+.monitor__screen.is-refreshing {
+    animation: screenRefresh .65s cubic-bezier(.16, 1, .3, 1);
+}
+
+@keyframes screenRefresh {
+    0% {
+        filter: brightness(1.22) saturate(1.08);
+    }
+
+    100% {
+        filter: brightness(1) saturate(1);
+    }
+}
+
+.program {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(16px, 3.4vw, 44px);
+    color: var(--amber);
+    text-shadow: 0 0 10px rgba(255, 176, 32, .40);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(18px);
+    filter: blur(7px);
+    transition:
+        opacity .5s ease,
+        transform .65s cubic-bezier(.16, 1, .3, 1),
+        filter .5s ease,
+        visibility .5s;
+    overflow: hidden;
+}
+
+.program.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    filter: blur(0);
+}
+
+.program__icon {
+    width: clamp(22px, 3.4vw, 40px);
+    height: clamp(22px, 3.4vw, 40px);
+    color: var(--amber);
+    margin-bottom: clamp(6px, 1.3vw, 14px);
+    flex: none;
+}
+
+.program__tag {
+    font-family: var(--f-mono);
+    font-size: clamp(11px, 1.5vw, 17px);
+    letter-spacing: .02em;
+    margin: 0 0 clamp(6px, 1vw, 14px);
+    color: var(--amber);
+    overflow-wrap: break-word;
+}
+
+/* Naslov je prešao sa piksel fonta na isti font kojim su naslovi svih
+   sekcija — monitor sada govori istim jezikom kao ostatak sajta.
+   Opis je u mono fontu jer se na ekranu čita bolje od VT323 na
+   ovim veličinama. */
+.program h3 {
+    font-family: var(--f-display);
+    font-weight: 900;
+    font-size: clamp(26px, 5vw, 68px);
+    margin: 0 0 clamp(10px, 1.4vw, 18px);
+    letter-spacing: -.03em;
+    color: var(--paper);
+    text-shadow: none;
+    line-height: 1;
+}
+
+.program p {
+    font-family: var(--f-mono);
+    font-size: clamp(13px, 1.5vw, 18px);
+    line-height: 1.7;
+    margin: 0;
+    max-width: 46ch;
+    color: rgba(255, 217, 140, .82);
+}
+
+/* =====================================================================
+   MONITOR SEKCIJA — TRI JASNA OPSEGA (bez preklapanja)
+
+   • telefon      ≤760px   -> tvoj postojeći blok niže u fajlu
+   • laptop   761–1279px   -> bazna pravila iznad + fina korekcija ovde
+   • veliki ekran ≥1280px  -> širi 16:9 monitor
+
+   Granice se NE dodiruju sa tvojim `max-width:760px`, pa se stilovi
+   više ne mešaju. Ranija greška je bila skok sa 760 na 1100 — zona
+   761–1099 je padala na bazna 4:3 pravila i izgledala loše.
+   ===================================================================== */
+
+/* --- LAPTOP: 761–1279px --- */
+@media (min-width: 761px) and (max-width: 1279px) {
+    .offerings__stage {
+        max-width: 1080px;
+    }
+
+    /* 4:3 je na laptopu nizak i uzan; 16:10 daje širi, mirniji kadar
+       koji i dalje staje u visinu ekrana */
+    .monitor {
+        width: min(920px, 90vw, calc((100svh - 260px) * 1.6));
+    }
+
+    .monitor__screen {
+        aspect-ratio: 16/10;
+    }
+
+    .program {
+        padding: clamp(26px, 3.6vw, 46px);
+    }
+}
+
+/* --- VELIKI EKRAN: ≥1280px --- */
+@media (min-width: 1280px) {
+    .offerings__stage {
+        max-width: 1560px;
+    }
+
+    /* 16:9 na velikom ekranu: širi kadar staje u istu visinu, pa monitor
+       može znatno da poraste. Treći član: (100svh - 200) / 0.5625 ≈ ×1.72 */
+    .monitor {
+        width: min(1440px, 92vw, calc((100svh - 200px) * 1.72));
+    }
+
+    .monitor__screen {
+        aspect-ratio: 16/9;
+    }
+
+    /* na širem kadru tekst je delovao zbijeno — više vazduha i veći tekst */
+    .program {
+        padding: clamp(40px, 4vw, 80px);
+    }
+
+    .program h3 {
+        font-size: clamp(40px, 4.6vw, 82px);
+    }
+
+    .program p {
+        font-size: clamp(16px, 1.4vw, 22px);
+        line-height: 1.75;
+        max-width: 54ch;
+    }
+}
+
+/* --- monitori u DRUGIM sekcijama zadržavaju svoj odnos na svim
+       širinama (ovo bije samo eventualne globalne 16:9 promene) --- */
+@media (min-width: 761px) {
+    .monitor--proj .monitor__screen { aspect-ratio: 16/10; }
+    .monitor--case .monitor__screen { aspect-ratio: 16/10; }
+}
+
+.program-keys {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    flex: none;
+}
+
+.f-key {
+    font-family: var(--f-mono);
+    font-size: clamp(10px, 1.3vw, 12px);
+    letter-spacing: .03em;
+    color: var(--paper);
+    opacity: .32;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: opacity .3s ease, transform .3s ease;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.f-key span {
+    font-family: var(--f-pixel);
+    font-size: 8px;
+    background: var(--void-2);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    padding: 5px 6px;
+    flex: none;
+    transition: background .25s ease, color .25s ease, border-color .25s ease;
+}
+
+.f-key:hover {
+    opacity: .7;
+}
+
+.f-key.is-active {
+    opacity: 1;
+    transform: translateX(4px);
+}
+
+.f-key.is-active span {
+    background: var(--amber);
+    color: var(--void);
+    border-color: var(--amber);
+}
+
+.program-progress {
+    font-family: var(--f-term);
+    font-size: 15px;
+    color: var(--faint);
+    margin-top: 10px;
+    text-align: center;
+}
+
+@media (max-height:620px) {
+
+    .program-keys,
+    .program-progress {
+        display: none;
+    }
+}
+
+@media (max-width:760px) {
+
+    /* njihov padding od 50px na .offerings je na telefonu prevelik —
+       oduzima širinu monitoru koji je i tako uzak */
+    .offerings {
+        padding: 16px;
+        margin-top: 0px;
+        margin-bottom: 0px;
+    }
+
+    .offerings__spacer {
+        height: 340vh;
+    }
+
+    .offerings__pin {
+        padding: 16px 8px;
+        gap: 14px;
+    }
+
+    .offerings__intro-label {
+        margin-bottom: 6px;
+        gap: 10px;
+    }
+
+    .offerings__intro-label h2 {
+        font-size: 20px;
+    }
+
+    .offerings__stage {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .monitor {
+        width: 110%;
+        height: 70%;
+        transform: none;
+        margin-bottom: 0px;
+        padding: 7px 7px 12px;
+        border-radius: 4px;
+        box-shadow: 0 20px 34px -22px rgba(0, 0, 0, .9);
+    }
+
+    .monitor__label {
+        font-size: 8.5px;
+        letter-spacing: .12em;
+        bottom: 8px;
+    }
+
+    .monitor__screen {
+        aspect-ratio: 6/8;
+        max-height: 100%;
+    }
+
+    /* Sadržaj je bio poravnat uz DNO ekrana (`flex-end`), pa je iznad
+       njega ostajala velika prazna površina. Sada je centriran. */
+    .program {
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .program h3 {
+        font-size: clamp(36px, 8.9vw, 39px);
+        line-height: 1;
+        margin-top: 30px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .program p {
+        font-size: clamp(19.5px, 3.9vw, 19px);
+        line-height: 1.65;
+        max-width: none;
+        text-align: center;
+    }
+
+    .program__tag {
+        font-size: 10px;
+        margin-bottom: 8px;
+    }
+
+    .program__icon {
+        display: flex;
+        width: 46px;
+        height: 46px;
+        margin-bottom: 14px;
+    }
+
+    .program-keys {
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .f-key {
+        font-size: 0;
+        gap: 0;
+    }
+
+    .f-key span {
+        font-size: 8px;
+        padding: 7px 8px;
+    }
+
+    .program-progress {
+        font-size: 14px;
+        margin-top: 10px;
+    }
+}
+
+/* ================= TRAKA (band) — kontrastni prekid ================= */
+.band {
+    background: var(--void);
+    padding: clamp(46px, 8vw, 96px) 0;
+    overflow: clip;
+}
+
+/* strip je širi od ekrana i zarotiran, pa "iseca" stranicu po dijagonali */
+.band__strip {
+    width: 116%;
+    height: 500px;
+    margin-left: -8%;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: var(--void-2);
+    padding: clamp(10px, 1.6vw, 20px) 0;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.band__track {
+    display: flex;
+    width: max-content;
+    animation: bandSlide 26s linear infinite;
+}
+
+.band__track span {
+    display: flex;
+    align-items: center;
+    gap: clamp(18px, 3vw, 46px);
+    padding-right: clamp(18px, 3vw, 46px);
+    font-family: var(--f-display);
+    font-weight: 900;
+    font-size: clamp(62px, 19vw, 350px);
+    line-height: 1.05;
+    letter-spacing: -.04em;
+    white-space: nowrap;
+    color: var(--paper);
+}
+
+/* naizmenično puno / obrisano — odatle kontrast */
+.band__track em {
+    font-style: normal;
+    -webkit-text-stroke: 1.5px var(--paper);
+    color: transparent;
+}
+
+.band__track i {
+    font-style: normal;
+    color: var(--amber);
+    font-size: .6em;
+}
+
+@keyframes bandSlide {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+/* Na telefonu je odlučivao SREDNJI član clamp-a (19vw ≈ 74px na 390px
+   ekranu), pa dizanje maksimuma sa 350 na 800 nije imalo nikakav efekat —
+   maksimum se aktivira tek preko ~1840px širine. Zato se ovde menja sam
+   vw faktor. Visina trake ide na `auto` da se tekst ne seče kad naraste. */
+@media (max-width:760px) {
+    .band {
+        padding: clamp(30px, 7vw, 60px) 0;
+    }
+
+    .band__strip {
+        height: auto;
+        padding: clamp(14px, 4vw, 26px) 0;
+    }
+
+    .band__track span {
+        font-size: clamp(88px, 30vw, 190px);
+        line-height: 1;
+        gap: 20px;
+        padding-right: 20px;
+    }
+
+    .band__track em {
+        -webkit-text-stroke-width: 1px;
+    }
+}
+
+@media (prefers-reduced-motion:reduce) {
+    .band__track {
+        animation: none;
+    }
+}
+
+/* ================= CASE STUDY — NIŠEVENTS ================= */
+.case {
+    background: var(--void);
+    padding: clamp(70px, 10vw, 130px) 0 clamp(80px, 11vw, 150px);
+    overflow: clip;
+}
+
+.case__inner {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0 clamp(18px, 6vw, 80px);
+    display: grid;
+    /* minmax(0,…) je obavezno — bez toga grid kolone ne mogu da se
+       skupe ispod širine sadržaja i elementi ispadaju iz sekcije */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(34px, 6vw, 76px);
+    align-items: center;
+}
+
+.case__text {
+    min-width: 0;
+}
+
+.case__title {
+    font-family: var(--f-display);
+    font-weight: 900;
+    font-size: clamp(40px, 7.5vw, 104px);
+    line-height: .92;
+    letter-spacing: -.045em;
+    margin: 20px 0 24px;
+    overflow-wrap: break-word;
+}
+
+.case__title em {
+    font-style: normal;
+    -webkit-text-stroke: 1.5px var(--paper);
+    color: transparent;
+}
+
+.case__lead {
+    font-size: clamp(24px, 2.7vw, 27px);
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 46ch;
+    margin: 0 0 clamp(28px, 4vw, 42px);
+}
+
+/* brojke u jednom redu ispod teksta, razdvojene hairline linijama */
+.case__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(19px, 2.5vw, 29px);
+    margin: 0 0 clamp(40px, 5vw, 54px);
+}
+
+.case__stats li {
+    border-top: 2px solid var(--line);
+    padding-top: 12px;
+    transition: border-color .35s ease;
+    min-width: 0;
+}
+
+.case__stats li:hover {
+    border-color: var(--amber);
+}
+
+.case__stats b {
+    display: block;
+    font-family: var(--f-display);
+    font-weight: 900;
+    font-size: clamp(21px, 3.2vw, 40px);
+    line-height: 1;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 8px;
+}
+
+.case__stats span {
+    font-family: var(--f-mono);
+    font-size: clamp(9.5px, 1.2vw, 11.5px);
+    letter-spacing: .05em;
+    color: var(--faint);
+    line-height: 1.35;
+    display: block;
+}
+
+/* ---- monitor u case sekciji: isti fizički izgled, okrenut ka tekstu ---- */
+.case__device {
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.monitor--case {
+    width: min(560px, 100%);
+    /* rotateY je POZITIVAN → prednja strana gleda ulevo, ka NIŠEVENTS tekstu */
+    transform: perspective(1200px) rotateX(4deg) rotateY(9deg);
+}
+
+.monitor--case .monitor__screen {
+    aspect-ratio: 16/10;
+    background: var(--void-3);
+}
+
+.monitor--case .monitor__screen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
+
+/* dijagonalni odsjaj pređe preko ekrana kad sekcija uđe u kadar */
+.monitor__sweep {
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 42%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+    transform: skewX(-18deg);
+    background: linear-gradient(90deg, transparent, rgba(255, 176, 32, .20), transparent);
+}
+
+.case__device.is-in .monitor__sweep {
+    animation: sweepAcross 1.6s cubic-bezier(.16, 1, .3, 1) .45s 1;
+}
+
+@keyframes sweepAcross {
+    from {
+        left: -60%;
+    }
+
+    to {
+        left: 135%;
+    }
+}
+
+/* kratko "paljenje" ekrana pri ulasku u kadar */
+.case__device.is-in .monitor--case .monitor__screen {
+    animation: casePowerOn .7s ease-out 1;
+}
+
+@keyframes casePowerOn {
+    0% {
+        filter: brightness(2.4) contrast(.6);
+    }
+
+    35% {
+        filter: brightness(.7);
+    }
+
+    100% {
+        filter: none;
+    }
+}
+
+@media (max-width:940px) {
+    .case__inner {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .case__device {
+        order: -1;
+    }
+
+    .monitor--case {
+        width: 100%;
+        transform: perspective(1000px) rotateX(3deg);
+    }
+}
+
+@media (max-width:520px) {
+    .case__stats {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .case__stats li {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        padding-top: 10px;
+    }
+
+    .case__stats b {
+        margin-bottom: 0;
+    }
+}
+
+/* ================= O MENI ================= */
+.about {
+    position: relative;
+    background: var(--void-2);
+    border-top: 1px solid var(--line);
+    padding: clamp(70px, 10vw, 130px) 0;
+    overflow: clip;
+}
+
+.about__inner {
+    position: relative;
+    z-index: 1;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 0 clamp(8px, 3vw, 20px);
+}
+
+/* tekst se drži leve polovine da ne uđe pod portret */
+.about__text {
+    min-width: 0;
+    max-width: min(760px, 100%);
+}
+
+.about__title {
+    font-family: var(--f-display);
+    font-weight: 900;
+    font-size: clamp(30px, 4.6vw, 62px);
+    line-height: 1;
+    letter-spacing: -.04em;
+    margin: 18px 0 10px;
+}
+
+.about__role {
+    font-family: var(--f-mono);
+    font-size: clamp(11px, 1.4vw, 13px);
+    letter-spacing: .1em;
+    color: var(--amber);
+    margin: 0 0 clamp(22px, 3vw, 32px);
+}
+
+.about__lead {
+    font-size: clamp(14px, 1.7vw, 17px);
+    line-height: 1.75;
+    color: var(--muted);
+    margin: 0 0 clamp(26px, 3.6vw, 38px);
+}
+
+/* ---- specifikacija sa tačkastim vodiljama ----
+   Namerno drugačiji obrazac od `case__stats` i `about__facts` (mreža
+   krupnih brojeva), koji se već koristi na dva mesta. Ovo je red
+   ključ → vrednost sa tačkicama, kao u tehničkom listu. */
+.spec {
+    margin: 0 0 clamp(26px, 3.6vw, 38px);
+    border-top: 1px solid var(--line);
+}
+
+.spec li {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--f-mono);
+    font-size: clamp(15.5px, 1.9vw, 19px);
+    transition: padding-left .25s ease;
+}
+
+.spec li:hover {
+    padding-left: 8px;
+}
+
+.spec__k {
+    color: var(--faint);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex: none;
+}
+
+.spec__dots {
+    flex: 1;
+    min-width: 18px;
+    height: 0;
+    border-bottom: 1px dotted rgba(236, 232, 225, .22);
+    transform: translateY(-3px);
+}
+
+.spec__v {
+    color: var(--paper);
+    text-align: right;
+    flex: none;
+}
+
+/* ---- portret: pun bleed do desne ivice EKRANA ---- */
+.about__portrait {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: clamp(220px, 38vw, 660px);
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Umesto oštro isečenog trougla — kockice RAZBACANE unutar trouglaste
+   zone (vrh na polovini visine, uz levu ivicu). Raspored radi JS
+   uniformnim uzorkovanjem po trouglu, pa ivica nije prava linija nego
+   se prirodno rasipa. */
+.about__frame {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+}
+
+.scatter {
+    position: absolute;
+    inset: 0;
+}
+
+.scatter span {
+    position: absolute;
+    display: block;
+    background: var(--paper);
+    opacity: .1;
+    transition: opacity .4s ease, transform .4s ease;
+}
+
+.scatter span.is-lit {
+    opacity: .8;
+    transform: scale(1.35);
+}
+
+.scatter span.is-accent {
+    background: var(--amber);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scatter span {
+        opacity: .16;
+    }
+}
+
+.about__img {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    left: auto;
+    height: 100%;
+    width: auto;
+    max-width: none;
+    object-fit: contain;
+    object-position: right center;
+    z-index: 2;
+    /* blur je izdvojen u promenljivu — menjaj samo nju */
+    --img-blur: 1.6px;
+    filter: grayscale(1) contrast(1.14) blur(var(--img-blur));
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 100%);
+}
+
+/* `line` reveal seče na granicu elementa — portret bi ostao odsečen,
+   pa mu se posle otkrivanja isecanje potpuno uklanja */
+.js-anim .about__portrait[data-reveal="line"].is-in {
+    clip-path: none;
+}
+
+@media (max-width:900px) {
+
+    /* prostor u koji portret ulazi ispod teksta */
+    .about {
+        padding-bottom: clamp(170px, 26vh, 260px);
+    }
+
+    /* Portret ostaje APSOLUTAN i na telefonu, prikačen za dno desno —
+       tako se penje IZA donjeg dela teksta umesto da stoji ispod njega.
+       Vertikalno gašenje je na omotaču, a bočno na samoj slici: dve
+       maske na istom elementu bi se sabrale, na dva se ukrštaju. */
+    .about__portrait {
+        position: absolute;
+        top: auto;
+        bottom: 0;
+        right: 0;
+        width: clamp(210px, 60vw, 380px);
+        height: clamp(320px, 52vh, 470px);
+        margin: 0;
+        -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 32%, #000 100%);
+        mask-image: linear-gradient(180deg, transparent 0%, #000 32%, #000 100%);
+    }
+
+    .about__img {
+        --img-blur: 1.2px;
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 100%);
+        mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 100%);
+    }
+
+    .about__text {
+        max-width: none;
+    }
+
+    .spec__v {
+        text-align: right;
+    }
+}
+
+@media (max-width:520px) {
+    .spec li {
+        flex-wrap: wrap;
+        gap: 2px 6px;
+    }
+
+    .spec__dots {
+        min-width: 12px;
+    }
+
+    .spec__v {
+        font-size: 12px;
+    }
+}
+
+/* ================= PROJECTS ================= */
+.projects {
+    background: var(--void-2);
+    border-top: 1px solid var(--line);
+}
+
+.projects__head {
+    height: 350px;
+    max-width: 1220px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.projects__head h2 {
+    font-family: var(--f-display);
+    font-weight: 900;
+    font-size: 80px;
+    line-height: 1.02;
+    letter-spacing: -.02em;
+}
+
+.projects__head h2 em {
+    font-style: normal;
+    -webkit-text-stroke: 1.5px var(--paper);
+    color: transparent;
+}
+
+.projects__list {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Ogromni obrisani broj u pozadini je uklonjen — sa dva uređaja u kadru
+   je postao samo šum iza njih. */
+.proj-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    align-items: center;
+    gap: clamp(28px, 5vw, 76px);
+    width: 100%;
+    padding: clamp(56px, 7vw, 104px) clamp(20px, 6vw, 80px);
+    border-top: 1px solid var(--line);
+    position: relative;
+}
+
+/* Kolone su različite širine (1.08fr / .92fr). Kod obrnutih redova
+   `order` prebacuje uređaje u DRUGU kolonu, pa su dobijali užih .92fr —
+   zbog toga je monitor u neobrnutom redu (TrenerMiloske) ispadao veći.
+   Zato se kod obrnutih redova i same kolone zamene, da uređaji uvek
+   dobiju istu širinu bez obzira na kojoj su strani. */
+.proj-row--reverse {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+}
+
+.proj-row--reverse .proj-row__devices {
+    order: 2;
+}
+
+.proj-row--reverse .proj-row__info {
+    order: 1;
+}
+
+/* ---- kompozicija uređaja: monitor + telefon jedan pored drugog ---- */
+.proj-row__devices {
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(8px, 1.4vw, 20px);
+    min-width: 0;
+    perspective: 1800px;
+}
+
+/* monitor u ovoj sekciji: ista fizika, samo se prilagođava koloni */
+.monitor--proj {
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-bottom: 0;
+    padding: clamp(7px, .9vw, 11px) clamp(7px, .9vw, 11px) clamp(22px, 2.4vw, 30px);
+    transform: perspective(1500px) rotateX(2deg) rotateY(-5deg);
+    transition:
+        clip-path 1s cubic-bezier(.16, 1, .3, 1) .1s,
+        transform .5s cubic-bezier(.16, 1, .3, 1),
+        border-color .3s ease;
+    clip-path: inset(0 100% 0 0);
+}
+
+.js-anim .proj-row.is-in .monitor--proj,
+.proj-row.is-in .monitor--proj {
+    clip-path: inset(0 0 0 0);
+}
+
+.monitor--proj .monitor__screen {
+    aspect-ratio: 16/10;
+    cursor: zoom-in;
+}
+
+.monitor--proj .monitor__screen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
+
+.monitor--proj .monitor__label {
+    font-size: clamp(7.5px, .9vw, 9px);
+    letter-spacing: .2em;
+    bottom: clamp(7px, .9vw, 10px);
+}
+
+/* ---- telefon ---- */
+.phone {
+    position: relative;
+    flex: 0 0 clamp(84px, 21%, 158px);
+    min-width: 0;
+    background: rgba(10, 10, 13, .55);
+    border: 1px solid rgba(236, 232, 225, .16);
+    border-radius: clamp(14px, 1.8vw, 22px);
+    padding: clamp(4px, .5vw, 7px);
+    box-shadow: 0 26px 44px -28px rgba(0, 0, 0, .95);
+
+    /* ulazi posle monitora — kaskada, ne sve odjednom */
+    opacity: 0;
+    transform: perspective(1200px) rotateX(2deg) rotateY(-8deg) translateY(34px);
+    transition:
+        opacity .7s ease .5s,
+        transform .95s cubic-bezier(.16, 1, .3, 1) .5s,
+        border-color .3s ease;
+}
+
+.proj-row.is-in .phone {
+    opacity: 1;
+    transform: perspective(1200px) rotateX(2deg) rotateY(-8deg) translateY(0);
+}
+
+.phone__screen {
+    position: relative;
+    aspect-ratio: 9/19;
+    border-radius: clamp(10px, 1.3vw, 16px);
+    overflow: hidden;
+    background: #07070A;
+    cursor: zoom-in;
+    box-shadow: inset 0 0 0 1px rgba(236, 232, 225, .07);
+}
+
+.phone__screen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
+
+.phone__notch {
+    position: absolute;
+    top: clamp(9px, 1.1vw, 13px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 26%;
+    height: 3px;
+    border-radius: 99px;
+    background: rgba(236, 232, 225, .3);
+    z-index: 4;
+    pointer-events: none;
+}
+
+/* ---- ulazne animacije ekrana: paljenje pa odsjaj ---- */
+.proj-row.is-in .monitor--proj .monitor__screen {
+    animation: casePowerOn .8s ease-out .35s both;
+}
+
+.proj-row.is-in .phone__screen {
+    animation: casePowerOn .8s ease-out .75s both;
+}
+
+.proj-row.is-in .monitor--proj .monitor__sweep {
+    animation: sweepAcross 1.5s cubic-bezier(.16, 1, .3, 1) .6s 1;
+}
+
+.proj-row.is-in .phone__screen .monitor__sweep {
+    animation: sweepAcross 1.5s cubic-bezier(.16, 1, .3, 1) 1s 1;
+}
+
+/* ---- hover: oba uređaja se blago podignu i isprave ---- */
+.proj-row:hover .monitor--proj {
+    transform: perspective(1500px) rotateX(1deg) rotateY(-2deg) translateY(-6px);
+    border-color: rgba(236, 232, 225, .34);
+}
+
+.proj-row:hover .phone {
+    transform: perspective(1200px) rotateX(1deg) rotateY(-4deg) translateY(-10px);
+    border-color: rgba(236, 232, 225, .34);
+}
+
+.proj-row__badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 6;
+    font-family: var(--f-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--amber);
+    color: var(--void);
+}
+
+/* ---- tekst ---- */
+.proj-row__info {
+    min-width: 0;
+}
+
+.proj-row__meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--f-mono);
+    font-size: clamp(10px, 1.2vw, 11.5px);
+    letter-spacing: .1em;
+    color: var(--faint);
+    margin-bottom: 18px;
+}
+
+.proj-row__meta i {
+    width: 14px;
+    height: 1px;
+    background: var(--line);
+    flex: none;
+}
+
+.proj-row__info h3 {
+    font-family: var(--f-display);
+    font-weight: 900;
+    font-size: clamp(24px, 3.8vw, 54px);
+    margin: 0 0 18px;
+    line-height: 1.04;
+    letter-spacing: -.03em;
+    overflow-wrap: break-word;
+}
+
+.proj-row__info h3 em {
+    font-style: normal;
+    color: var(--faint);
+    font-weight: 400;
+}
+
+.proj-row__info p {
+    font-size: clamp(13.5px, 1.6vw, 15.5px);
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 46ch;
+    margin: 0 0 18px;
+}
+
+/* Red sa ishodom — klijentu znači više od naziva biblioteke.
+   Tehnologija ostaje ispod, kao dodatak, a ne kao glavna poruka. */
+.proj-row__result {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--paper) !important;
+    margin-bottom: 24px !important;
+}
+
+.proj-row__result span {
+    font-family: var(--f-mono);
+    font-size: 9.5px;
+    letter-spacing: .18em;
+    color: var(--amber);
+    flex: none;
+}
+
+.proj-row__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 30px;
+}
+
+.proj-row__tags span {
+    font-family: var(--f-mono);
+    font-size: clamp(10px, 1.3vw, 11.5px);
+    padding: 7px 13px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+    transition: border-color .25s ease, color .25s ease;
+}
+
+.proj-row:hover .proj-row__tags span {
+    border-color: rgba(236, 232, 225, .3);
+    color: var(--paper);
+}
+
+.proj-row__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--f-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-decoration: none;
+    color: var(--paper);
+    padding-bottom: 6px;
+    position: relative;
+}
+
+.proj-row__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--amber);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .35s cubic-bezier(.16, 1, .3, 1);
+}
+
+.proj-row__link:hover::after {
+    transform: scaleX(1);
+}
+
+.proj-row__link i {
+    font-style: normal;
+    transition: transform .3s ease;
+}
+
+.proj-row__link:hover i {
+    transform: translate(3px, -3px);
+}
+
+@media (max-width:900px) {
+
+    .proj-row,
+    .proj-row--reverse {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .proj-row--reverse .proj-row__devices,
+    .proj-row--reverse .proj-row__info {
+        order: 0;
+    }
+
+    /* Na uskom ekranu se nagomilalo previše linija: granica reda, linija
+       iznad rezultata, obris svake od šest pilula sa tehnologijama i
+       oznaka ispod monitora. Ostaje samo granica između projekata. */
+    .proj-row {
+        padding: 52px 18px 46px;
+        gap: 26px;
+        border-top-color: rgba(236, 232, 225, .07);
+    }
+
+    /* meta red se prelama umesto da izlazi iz ekrana */
+    .proj-row__meta {
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    /* rezultat bez linije — razlika u boji teksta je dovoljna */
+    .proj-row__result {
+        border-top: 0;
+        padding-top: 0;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 20px !important;
+    }
+
+    /* tagovi kao običan tekst razdvojen tačkom, bez šest obrisa */
+    .proj-row__tags {
+        gap: 4px 12px;
+        margin-bottom: 24px;
+    }
+
+    .proj-row__tags span {
+        border: 0;
+        border-radius: 0;
+        padding: 0;
+        font-size: 11.5px;
+        color: var(--faint);
+    }
+
+    .proj-row__tags span+span::before {
+        content: '·';
+        margin-right: 12px;
+        color: rgba(236, 232, 225, .25);
+    }
+
+    /* oznaka DESKTOP ispod monitora je na telefonu samo još jedan red */
+    .monitor--proj .monitor__label {
+        display: none;
+    }
+
+    .monitor--proj {
+        padding-bottom: 7px;
+    }
+
+    .proj-row__devices {
+        gap: 8px;
+    }
+
+    .monitor--proj,
+    .proj-row:hover .monitor--proj {
+        transform: none;
+    }
+
+    .phone {
+        transform: translateY(28px);
+    }
+
+    .proj-row.is-in .phone,
+    .proj-row:hover .phone {
+        transform: translateY(0);
+    }
+}
+
+@media (max-width:420px) {
+    .phone {
+        flex-basis: 74px;
+    }
+}
+
+/* ================= UVEĆAN PRIKAZ SLIKE ================= */
+.lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(16px, 4vw, 48px);
+    background: rgba(6, 6, 8, .92);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .35s ease, visibility .35s;
+}
+
+.lightbox.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.lightbox__img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    border: 1px solid rgba(236, 232, 225, .18);
+    box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .9);
+    transform: scale(.94);
+    opacity: 0;
+    transition: transform .45s cubic-bezier(.16, 1, .3, 1), opacity .35s ease;
+}
+
+.lightbox.is-open .lightbox__img {
+    transform: scale(1);
+    opacity: 1;
+}
+
+.lightbox__close {
+    position: absolute;
+    top: clamp(14px, 3vw, 28px);
+    right: clamp(14px, 3vw, 28px);
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    border: 1px solid rgba(236, 232, 225, .22);
+    background: transparent;
+    color: var(--paper);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color .25s ease, background .25s ease;
+}
+
+.lightbox__close:hover {
+    border-color: var(--paper);
+    background: rgba(236, 232, 225, .08);
+}
+
+.lightbox__caption {
+    position: absolute;
+    bottom: clamp(14px, 3vw, 28px);
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: .12em;
+    color: var(--faint);
+    white-space: nowrap;
+}
+
+/* ================= ČESTA PITANJA ================= */
+.faq {
+    position: relative;
+    background: var(--void);
+    border-top: 1px solid var(--line);
+    padding: clamp(70px, 10vw, 130px) 0;
+    overflow: clip;
+}
+
+.faq__inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 0 clamp(3px, 3vw, 10px);
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    gap: clamp(34px, 6vw, 80px);
+    align-items: start;
+}
+
+/* naslov ostaje uz vrh dok se lista otvara i zatvara */
+.faq__head {
+    position: sticky;
+    top: 100px;
+    min-width: 0;
+}
+
+.faq__head h2 {
+    font-family: var(--f-display);
+    font-weight: 900;
+    font-size: clamp(36px, 5vw, 60px);
+    line-height: 1.02;
+    letter-spacing: -.03em;
+    margin: 16px 0 10px;
+}
+
+.faq__head h2 em {
+    font-style: normal;
+    -webkit-text-stroke: 1.5px var(--paper);
+    color: transparent;
+}
+
+.faq__head p {
+    font-size: clamp(13px, 1.5vw, 15px);
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 34ch;
+}
+
+.faq__list {
+    border-top: 1px solid var(--line);
+    min-width: 0;
+}
+
+.faq__item {
+    border-bottom: 1px solid var(--line);
+    position: relative;
+}
+
+/* akcentna linija koja se izvlači kad je pitanje otvoreno */
+.faq__item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--amber);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform .45s cubic-bezier(.16, 1, .3, 1);
+}
+
+.faq__item.is-open::before {
+    transform: scaleY(1);
+}
+
+.faq__q {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(14px, 2.4vw, 26px);
+    width: 100%;
+    padding: clamp(20px, 2.6vw, 28px) 0 clamp(20px, 2.6vw, 28px) clamp(4px, 1vw, 10px);
+    background: none;
+    border: 0;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: padding-left .3s ease;
+}
+
+.faq__item.is-open .faq__q,
+.faq__q:hover {
+    padding-left: clamp(14px, 2vw, 22px);
+}
+
+.faq__num {
+    font-family: var(--f-mono);
+    font-size: clamp(10px, 1.2vw, 11.5px);
+    letter-spacing: .1em;
+    color: var(--faint);
+    transition: color .3s ease;
+}
+
+.faq__item.is-open .faq__num {
+    color: var(--amber);
+}
+
+.faq__text {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: clamp(15px, 2vw, 22px);
+    line-height: 1.3;
+    letter-spacing: -.01em;
+    color: var(--paper);
+}
+
+/* plus koji se pri otvaranju pretvara u minus */
+.faq__icon {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+
+.faq__icon::before,
+.faq__icon::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    background: var(--paper);
+    transition: transform .45s cubic-bezier(.16, 1, .3, 1), background .3s ease;
+}
+
+.faq__icon::before {
+    width: 16px;
+    height: 1.5px;
+    transform: translate(-50%, -50%);
+}
+
+.faq__icon::after {
+    width: 1.5px;
+    height: 16px;
+    transform: translate(-50%, -50%);
+}
+
+/* uspravna crta se okrene za 90° i poklopi sa vodoravnom */
+.faq__item.is-open .faq__icon::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.faq__item.is-open .faq__icon::before {
+    background: var(--amber);
+}
+
+.faq__item.is-open .faq__icon::after {
+    background: var(--amber);
+}
+
+/* Visinu postavlja JS u pikselima — `height: auto` se ne može animirati,
+   a `max-height` sa proizvoljnom vrednošću daje neujednačeno trajanje. */
+.faq__a {
+    height: 0;
+    overflow: hidden;
+    transition: height .5s cubic-bezier(.16, 1, .3, 1);
+}
+
+.faq__a-in {
+    padding: 0 clamp(30px, 4vw, 54px) clamp(22px, 2.6vw, 30px) clamp(38px, 5vw, 62px);
+}
+
+.faq__a-in p {
+    font-size: clamp(13px, 1.5vw, 15px);
+    line-height: 1.8;
+    color: var(--muted);
+    margin: 0;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity .45s ease .12s, transform .5s cubic-bezier(.16, 1, .3, 1) .12s;
+}
+
+.faq__item.is-open .faq__a-in p {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.faq__a-in b {
+    color: var(--paper);
+    font-weight: 600;
+}
+
+@media (max-width:900px) {
+    .faq__inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+    }
+
+    .faq__head {
+        position: static;
+    }
+
+    .faq__head p {
+        max-width: none;
+    }
+
+    .faq__a-in {
+        padding: 0 0 22px 34px;
+    }
+}
+
+@media (max-width:520px) {
+    .faq__q {
+        gap: 12px;
+    }
+
+    .faq__a-in {
+        padding-left: 28px;
+    }
+}
+
+/* ================= LINKEDIN OBJAVE ================= */
+.posts {
+    position: relative;
+    background: var(--void-2);
+    border-top: 1px solid var(--line);
+    padding: clamp(70px, 10vw, 130px) clamp(18px, 6vw, 80px);
+    overflow: clip;
+}
+
+.posts__inner {
+    position: relative;
+    z-index: 1;
+    max-width: 1220px;
+    margin: 0 auto;
+    display: grid;
+    /* kartice su sada u PRVOJ koloni, pa je i šira frakcija prebačena
+       napred — inače bi dobile užu stranu */
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: clamp(34px, 6vw, 80px);
+    align-items: start;
+}
+
+.posts__deck { order: 1; }
+
+.posts__head {
+    order: 2;
+    position: sticky;
+    top: 100px;
+    min-width: 0;
+}
+
+.posts__head h2 {
+    font-family: var(--f-display);
+    font-weight: 900;
+    /* velika slova traže zbijeniji razmak — inače se čitaju kao razvučena */
+    font-size: 60px;
+    line-height: 1.02;
+    letter-spacing: -.035em;
+    margin: 18px 0 20px;
+}
+
+.posts__head h2 em {
+    font-style: normal;
+    -webkit-text-stroke: 1.5px var(--paper);
+    color: transparent;
+}
+
+.posts__head p {
+    font-size: 25px;
+    line-height: 1.75;
+    color: var(--muted);
+    max-width: 34ch;
+    margin: 0 0 26px;
+}
+
+/* ---- pozadina od kockica ----
+   Isti postupak kao iza portreta u sekciji "O meni", samo raspoređeno
+   po celoj sekciji umesto po trouglu. Elemente pravi JS. */
+.posts__scatter {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    /* gašenje pri vrhu i dnu, da se ne seče na granici sekcije */
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+
+.posts__scatter span {
+    position: absolute;
+    display: block;
+    background: var(--paper);
+    opacity: .08;
+    transition: opacity .4s ease, transform .4s ease;
+}
+
+.posts__scatter span.is-accent {
+    background: var(--amber);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .posts__scatter span { opacity: .1; transform: none; }
+}
+
+/* ---- kartice ---- */
+.posts__deck {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(14px, 2vw, 20px);
+    min-width: 0;
+    perspective: 1200px;
+}
+
+.post {
+    --rot: 0deg;
+    --mx: 0;
+    --my: 0;
+    position: relative;
+    /* poluprovidna podloga — kockice se naziru, ali ne kroz slova */
+    background: rgba(29, 29, 35, .93);
+    backdrop-filter: blur(2px);
+    border: 1px solid rgba(236, 232, 225, .12);
+    padding: clamp(20px, 2.6vw, 30px);
+    transform:
+        perspective(1000px) rotate(var(--rot)) rotateX(calc(var(--my) * -4deg)) rotateY(calc(var(--mx) * 4deg));
+    /* Apple-ova vrednost za pomeranje: bez prebacaja, response ≈ .4s.
+       Odskok bi ovde bio pogrešan — karticu niko nije „bacio". */
+    transition:
+        transform .42s cubic-bezier(.22, 1, .36, 1),
+        border-color .3s ease,
+        background .3s ease;
+    will-change: transform;
+}
+
+/* blaga nepravilnost — kartice deluju kao odložene, ne kao poređane */
+.post:nth-child(1) {
+    --rot: -.5deg;
+}
+
+.post:nth-child(2) {
+    --rot: .7deg;
+}
+
+.post:nth-child(3) {
+    --rot: -.35deg;
+}
+
+.post:hover {
+    --rot: 0deg;
+    background: #23232a;
+    border-color: rgba(236, 232, 225, .3);
+    z-index: 2;
+}
+
+/* ostale kartice se povuku kad je jedna u fokusu */
+.posts__deck:hover .post:not(:hover) {
+    opacity: .55;
+    transform: perspective(1000px) rotate(var(--rot)) scale(.985);
+}
+
+.post__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.post__date {
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--faint);
+}
+
+.post__mark {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: .02em;
+    color: var(--void);
+    background: var(--paper);
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    flex: none;
+    transition: background .3s ease, color .3s ease;
+}
+
+.post:hover .post__mark {
+    background: var(--amber);
+}
+
+.post__text {
+    font-size: clamp(14px, 1.6vw, 16px);
+    line-height: 1.7;
+    color: var(--paper);
+    margin: 0 0 18px;
+}
+
+.post__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--f-mono);
+    font-size: 11.5px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--faint);
+    transition: color .25s ease;
+}
+
+.post__link i {
+    font-style: normal;
+    transition: transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+
+.post:hover .post__link {
+    color: var(--paper);
+}
+
+.post:hover .post__link i {
+    transform: translate(3px, -3px);
+}
+
+/* ulazak: kartice dolaze odozdo, jedna za drugom */
+.posts__deck[data-reveal] .post {
+    opacity: 0;
+    transform: translateY(26px) rotate(var(--rot));
+    transition:
+        opacity .6s ease calc(var(--i) * 110ms),
+        transform .8s cubic-bezier(.16, 1, .3, 1) calc(var(--i) * 110ms);
+}
+
+.posts__deck[data-reveal].is-in .post {
+    opacity: 1;
+    transform: perspective(1000px) rotate(var(--rot));
+}
+
+@media (max-width:900px) {
+    .posts__inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+    }
+
+    /* na telefonu naslov ide prvi — kontekst pa tek onda sadržaj */
+    .posts__head { order: 1; }
+    .posts__deck { order: 2; }
+
+    .posts__head {
+        position: static;
+    }
+
+    .posts__head p {
+        max-width: none;
+    }
+}
+
+/* nagib prema kursoru i nakrivljenost su čisto vizuelni — pri smanjenoj
+   animaciji ostaje samo promena boje */
+@media (prefers-reduced-motion: reduce) {
+
+    .post,
+    .post:hover,
+    .posts__deck:hover .post:not(:hover),
+    .posts__deck[data-reveal].is-in .post {
+        transform: none;
+    }
+}
+
+/* ================= KONTAKT ================= */
+.contact {
+    position: relative;
+    background: var(--void);
+    border-top: 1px solid var(--line);
+    padding: clamp(70px, 10vw, 130px) clamp(18px, 6vw, 80px);
+    overflow: clip;
+}
+
+/* naslov ide preko cele širine, iznad svega */
+.contact__title {
+    max-width: 1220px;
+    margin: 0 auto clamp(40px, 6vw, 74px);
+    font-family: var(--f-display);
+    font-weight: 900;
+    font-size: clamp(30px, 6.4vw, 78px);
+    line-height: 1.02;
+    letter-spacing: -.04em;
+    color: var(--paper);
+}
+
+.contact__body {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+    gap: clamp(34px, 5vw, 76px);
+    align-items: start;
+}
+
+.contact__side {
+    min-width: 0;
+}
+
+.contact__form-col {
+    min-width: 0;
+}
+
+/* ---- signal ----
+   Prstenovi se šire iz centra ka formi. Jačina zavisi od `--fill`, koju
+   JS postavlja prema tome koliko je polja popunjeno — grafika prati unos
+   umesto da se vrti sama za sebe. */
+.signal {
+    --fill: 0;
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    aspect-ratio: 1;
+    margin-bottom: clamp(26px, 4vw, 40px);
+}
+
+/* nišan kroz centar — tehnička nota, ne dekoracija */
+.signal__cross::before,
+.signal__cross::after {
+    content: '';
+    position: absolute;
+    background: rgba(236, 232, 225, .12);
+}
+
+.signal__cross::before {
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+}
+
+.signal__cross::after {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+}
+
+/* Krug po kome se kuglice kreću */
+.signal__track {
+    position: absolute;
+    left: 12%;
+    top: 12%;
+    width: 76%;
+    height: 76%;
+    border: 1px solid rgba(236, 232, 225, .14);
+    border-radius: 50%;
+}
+
+/* Ceo prsten se okrene za jedan korak (60°) svaki put kad korisnik pređe
+   u sledeće polje. Kriva je blago prebačena preko cilja — po Apple-ovoj
+   tabeli rotacija ide damping ≈ .8 / response ≈ .4, dakle mali odskok. */
+.signal__orbit {
+    position: absolute;
+    inset: 0;
+    transform: rotate(var(--turn, 0deg));
+    transition: transform .72s cubic-bezier(.34, 1.4, .64, 1);
+}
+
+.signal__orbit i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+    border-radius: 50%;
+    background: var(--paper);
+    opacity: calc(.28 + var(--fill) * .5);
+    transform: rotate(var(--a)) translateY(-38cqmin);
+    transition: opacity .5s ease;
+}
+
+/* container query jedinice mere prečnik u odnosu na sam element */
+.signal {
+    container-type: size;
+}
+
+@supports not (width: 1cqmin) {
+    .signal__orbit i {
+        transform: rotate(var(--a)) translateY(-130px);
+    }
+}
+
+.signal__orbit i:nth-child(1) {
+    --a: 0deg;
+}
+
+.signal__orbit i:nth-child(2) {
+    --a: 60deg;
+}
+
+.signal__orbit i:nth-child(3) {
+    --a: 120deg;
+}
+
+.signal__orbit i:nth-child(4) {
+    --a: 180deg;
+}
+
+.signal__orbit i:nth-child(5) {
+    --a: 240deg;
+}
+
+.signal__orbit i:nth-child(6) {
+    --a: 300deg;
+}
+
+/* kuglica na vrhu je vodeća — obeležava trenutno polje */
+.signal__orbit i:nth-child(1) {
+    background: var(--amber);
+    opacity: calc(.55 + var(--fill) * .45);
+    box-shadow: 0 0 12px rgba(255, 176, 32, .6);
+}
+
+.signal__core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--amber);
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 calc(10px + var(--fill) * 26px) rgba(255, 176, 32, calc(.4 + var(--fill) * .5));
+    animation: corePulse 2.4s ease-in-out infinite;
+    transition: box-shadow .5s ease;
+}
+
+@keyframes corePulse {
+
+    0%,
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    50% {
+        transform: translate(-50%, -50%) scale(1.22);
+    }
+}
+
+/* tačke koje putuju iz centra ka formi (udesno) */
+.signal__stream {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    right: -14%;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(236, 232, 225, .22), transparent);
+}
+
+.signal__stream i {
+    position: absolute;
+    top: -2.5px;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+    opacity: 0;
+    /* što je više popunjeno, to brže putuju */
+    animation: packet calc(3.2s - var(--fill) * 1.4s) linear infinite;
+}
+
+.signal__stream i:nth-child(2) {
+    animation-delay: 1s;
+}
+
+.signal__stream i:nth-child(3) {
+    animation-delay: 2s;
+}
+
+@keyframes packet {
+    0% {
+        left: 0;
+        opacity: 0;
+    }
+
+    12% {
+        opacity: calc(.35 + var(--fill) * .65);
+    }
+
+    88% {
+        opacity: calc(.35 + var(--fill) * .65);
+    }
+
+    100% {
+        left: 100%;
+        opacity: 0;
+    }
+}
+
+/* pun krug i bela jezgra kad poruka ode */
+.signal.is-sent .signal__orbit {
+    transform: rotate(calc(var(--turn, 0deg) + 360deg));
+    transition: transform 1.1s cubic-bezier(.16, 1, .3, 1);
+}
+
+.signal.is-sent .signal__orbit i {
+    opacity: .9;
+}
+
+.signal.is-sent .signal__core {
+    background: var(--paper);
+    box-shadow: 0 0 40px rgba(236, 232, 225, .8);
+}
+
+.signal__meta {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+}
+
+.signal__k {
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--faint);
+}
+
+.signal__v {
+    letter-spacing: .06em;
+    color: var(--amber);
+}
+
+/* smanjena animacija: kuglice ostaju na mestu, bez rotacije i pulsa —
+   povratna informacija se prenosi na jačinu, ne na pokret */
+@media (prefers-reduced-motion: reduce) {
+
+    .signal__core,
+    .signal__stream i {
+        animation: none;
+    }
+
+    .signal__orbit {
+        transition: none;
+    }
+
+    .signal.is-sent .signal__orbit {
+        transform: rotate(var(--turn, 0deg));
+    }
+}
+
+/* ---- direktni podaci ---- */
+.contact__direct {
+    border-top: 1px solid var(--line);
+}
+
+.contact__direct li {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--f-mono);
+    font-size: clamp(11.5px, 1.3vw, 13px);
+    color: var(--paper);
+}
+
+.contact__k {
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--faint);
+    flex: none;
+    min-width: 74px;
+}
+
+.contact__direct a {
+    text-decoration: none;
+    transition: color .25s ease;
+}
+
+.contact__direct a:hover {
+    color: var(--amber);
+}
+
+/* ---- polja ---- */
+.form {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(20px, 2.6vw, 28px);
+}
+
+.form__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 2.4vw, 26px);
+}
+
+.field {
+    position: relative;
+    min-width: 0;
+}
+
+.field label {
+    display: block;
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-bottom: 9px;
+    transition: color .25s ease;
+}
+
+.field input,
+.field textarea {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(236, 232, 225, .18);
+    color: var(--paper);
+    font-family: var(--f-mono);
+    font-size: clamp(14px, 1.5vw, 15.5px);
+    padding: 8px 0 12px;
+    border-radius: 0;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.field textarea {
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.7;
+}
+
+.field input:focus,
+.field textarea:focus {
+    outline: none;
+}
+
+/* linija koja se izvlači pri fokusu — isti postupak kao ispod linkova */
+.field__line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    background: var(--amber);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .4s cubic-bezier(.16, 1, .3, 1);
+    pointer-events: none;
+}
+
+.field:focus-within .field__line {
+    transform: scaleX(1);
+}
+
+.field:focus-within label {
+    color: var(--amber);
+}
+
+.field__err {
+    display: block;
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+    letter-spacing: .04em;
+    color: var(--magenta);
+    min-height: 14px;
+    margin-top: 7px;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity .25s ease, transform .25s ease;
+}
+
+.field.has-err .field__err {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.field.has-err input,
+.field.has-err textarea {
+    border-bottom-color: var(--magenta);
+}
+
+/* ---- izbor razloga ---- */
+.choice {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+.choice legend {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-bottom: 12px;
+    padding: 0;
+}
+
+.choice__opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* pravi radio ostaje u dokumentu zbog tastature i čitača ekrana,
+   samo je vizuelno sklonjen */
+.choice input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.choice label {
+    font-family: var(--f-mono);
+    font-size: 12.5px;
+    padding: 11px 20px;
+    border: 1px solid rgba(236, 232, 225, .2);
+    border-radius: 999px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background .25s ease, color .25s ease, border-color .25s ease;
+}
+
+.choice label:hover {
+    border-color: rgba(236, 232, 225, .45);
+    color: var(--paper);
+}
+
+.choice input:checked+label {
+    background: var(--paper);
+    border-color: var(--paper);
+    color: var(--void);
+}
+
+.choice input:focus-visible+label {
+    outline: 2px solid var(--amber);
+    outline-offset: 3px;
+}
+
+/* ---- dno forme ---- */
+.form__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+}
+
+.form__foot .btn {
+    width: auto;
+}
+
+.form.is-sending .btn {
+    opacity: .55;
+    pointer-events: none;
+}
+
+.form__status {
+    font-family: var(--f-mono);
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--faint);
+    margin: 0;
+    min-width: 0;
+}
+
+.form__status.is-bad {
+    color: var(--magenta);
+}
+
+/* zamka za botove — sklonjena iz vida, ali ne preko `display:none`
+   jer neki botovi preskaču takva polja */
+.form__trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+/* ---- potvrda posle slanja ---- */
+.form__done {
+    border: 1px solid rgba(236, 232, 225, .18);
+    padding: clamp(26px, 4vw, 44px);
+    text-align: center;
+}
+
+.form__done-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    border: 1px solid var(--amber);
+    color: var(--amber);
+    font-size: 20px;
+    margin-bottom: 18px;
+}
+
+.form__done h3 {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: clamp(18px, 2.2vw, 24px);
+    margin: 0 0 10px;
+}
+
+.form__done p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin: 0 0 22px;
+}
+
+.form__done .btn {
+    width: auto;
+    margin: 0 auto;
+}
+
+@media (max-width:900px) {
+
+    /* forma ide prva — grafika je dopuna, ne prepreka do polja */
+    .contact__body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 40px;
+    }
+
+    .contact__form-col {
+        order: 1;
+    }
+
+    .contact__side {
+        order: 2;
+    }
+
+    .signal {
+        max-width: 260px;
+        margin: 0 auto clamp(22px, 5vw, 32px);
+    }
+
+    .signal__stream {
+        display: none;
+    }
+
+    .signal__meta {
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+    }
+}
+
+@media (max-width:560px) {
+    .form__row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .form__foot .btn {
+        width: 100%;
+    }
+
+    .contact__k {
+        min-width: 62px;
+    }
+}
+
+/* ================= FOOTER ================= */
+.footer {
+    background: var(--void);
+    color: var(--paper);
+    padding: clamp(70px, 10vw, 120px) clamp(18px, 6vw, 80px) 50px;
+    text-align: center;
+    border-top: 1px solid var(--line);
+}
+
+.footer__prompt-unused {
+    font-family: var(--f-mono);
+    font-size: clamp(10px, 1.5vw, 12px);
+    color: var(--amber);
+    margin-bottom: 22px;
+    overflow-wrap: anywhere;
+}
+
+.footer__cta {
+    font-family: var(--f-display);
+    font-weight: 900;
+    font-size: clamp(24px, 6vw, 62px);
+    line-height: 1.06;
+    letter-spacing: -.03em;
+    margin: 0 0 40px;
+}
+
+.footer .btn--primary {
+    margin: 0 auto;
+}
+
+.footer__meta {
+    margin-top: clamp(46px, 8vw, 72px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: .05em;
+    color: var(--faint);
+}
+
+.footer__social {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.footer__social a {
+    text-decoration: none;
+    color: var(--muted);
+    transition: color .2s ease;
+}
+
+.footer__social a:hover {
+    color: var(--amber);
+}
