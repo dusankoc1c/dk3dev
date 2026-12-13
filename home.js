@@ -689,8 +689,7 @@ document.addEventListener('DOMContentLoaded', function () {
   (function initOfferings() {
     var spacer = document.querySelector('.offerings__spacer');
     var programs = Array.prototype.slice.call(document.querySelectorAll('.offerings .program'));
-    var keys = Array.prototype.slice.call(document.querySelectorAll('.f-key'));
-    var progressEl = document.getElementById('progress');
+    var segs = Array.prototype.slice.call(document.querySelectorAll('.monitor__bar i'));
     var screenEl = document.querySelector('.offerings .monitor__screen');
     var flashEl = document.querySelector('.offerings .monitor__flash');
 
@@ -708,10 +707,10 @@ document.addEventListener('DOMContentLoaded', function () {
       currentIdx = idx;
 
       programs.forEach(function (p, ix) { p.classList.toggle('active', ix === idx); });
-      keys.forEach(function (k, ix) { k.classList.toggle('is-active', ix === idx); });
-      if (progressEl) {
-        progressEl.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
-      }
+      segs.forEach(function (sg, ix) {
+        sg.classList.toggle('is-active', ix === idx);
+        sg.classList.toggle('is-done', ix < idx);
+      });
 
       if (withEffect && !isFirstRun && !reduceMotion) {
         if (screenEl) {
@@ -757,54 +756,5 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('orientationchange', function () { setTimeout(onScroll, 300); });
 
     setActive(currentIndexFromScroll(), false);
-
-    /* ---- suptilan tilt: monitor se blago okreće ka kursoru ---- */
-    var monitorEl = document.querySelector('.offerings .monitor');
-    var pinEl = document.querySelector('.offerings__pin');
-    var desktopPointer = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 761px)');
-
-    if (monitorEl && pinEl && !reduceMotion) {
-      var BASE_X = 5, BASE_Y = -9, RANGE = 5;
-      var tiltQueued = false;
-
-      function resetTilt() { monitorEl.style.transform = ''; }
-
-      pinEl.addEventListener('mousemove', function (e) {
-        if (!desktopPointer.matches || tiltQueued) return;
-        tiltQueued = true;
-        requestAnimationFrame(function () {
-          tiltQueued = false;
-          var rect = pinEl.getBoundingClientRect();
-          if (!rect.width || !rect.height) return;
-          var dx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-          var dy = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-          monitorEl.style.transform =
-            'perspective(1100px) rotateX(' + (BASE_X - dy * RANGE).toFixed(2) +
-            'deg) rotateY(' + (BASE_Y + dx * RANGE).toFixed(2) + 'deg)';
-        });
-      });
-
-      pinEl.addEventListener('mouseleave', resetTilt);
-
-      if (desktopPointer.addEventListener) {
-        desktopPointer.addEventListener('change', function (ev) {
-          if (!ev.matches) resetTilt();
-        });
-      }
-    }
-
-    keys.forEach(function (key, ix) {
-      key.addEventListener('click', function () {
-        var rect = spacer.getBoundingClientRect();
-        var viewportH = window.innerHeight || document.documentElement.clientHeight;
-        var scrollable = rect.height - viewportH;
-        if (scrollable <= 0) return;
-        var spacerTop = rect.top + window.pageYOffset;
-        window.scrollTo({
-          top: spacerTop + scrollable * ((ix + 0.5) / n),
-          behavior: reduceMotion ? 'auto' : 'smooth'
-        });
-      });
-    });
   })();
 });

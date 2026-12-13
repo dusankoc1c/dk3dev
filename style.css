@@ -290,7 +290,7 @@ body::before {
 .hero__title {
     position: relative;
     font-weight: 500;
-    font-size: clamp(66px, 17.2vw, 330px);
+    font-size: clamp(40px, calc((100vw - 2 * var(--pad)) / 5.4), 330px);
     line-height: .82;
     letter-spacing: -.065em;
     margin-left: -.04em;
