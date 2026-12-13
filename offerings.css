@@ -1,0 +1,751 @@
+/* =====================================================================
+   ŠTA NUDIMO
+
+   Intro (spec lista), tekstura, traka i koncept "monitor na skrol" su iz
+   prethodne verzije sajta. Monitor je naknadno redizajniran (čist okvir,
+   postolje, bez CRT efekata). Novi dizajn ostatka sajta je u style.css.
+   Font je ovde mono, jer ostatak stranice koristi drugi font.
+   ===================================================================== */
+.textured,
+.band {
+    /* `body` je sada tamna boja teksta, pa se ovde mora vratiti svetla —
+       inače naslovi u spec listi nasleđuju crnu na crnoj pozadini */
+    color: var(--paper);
+    font-family: var(--f-mono);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* Naglasak bez žutog markera: reč je punog tonaliteta (ostatak teksta je
+   prigušen), a ispod nje stoji tanka linija koja se "izvuče" pri učitavanju.
+   Kontrast dolazi od razlike u svetlini, ne od boje. */
+.mark {
+    color: var(--paper);
+    font-weight: 500;
+    position: relative;
+    white-space: normal;
+}
+
+.mark::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background: var(--amber);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .8s cubic-bezier(.16, 1, .3, 1) .5s;
+}
+
+.hero.is-booted .mark::after,
+.is-in .mark::after {
+    transform: scaleX(1);
+}
+
+
+/* ================= INTRO — spec lista ================= */
+.intro {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    padding: clamp(70px, 10vw, 130px) clamp(18px, 6vw, 80px);
+    border-top: 1px solid var(--line);
+}
+
+.intro__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 1220px;
+    margin: 0 auto;
+}
+
+/* tekst se drži leve polovine — desna strana je namerno prazna da bi se
+   videla tekstura ispod */
+.intro__col {
+    max-width: min(560px, 100%);
+}
+
+.intro__col {
+    min-width: 0;
+}
+
+.intro__prompt {
+    font-family: var(--f-mono);
+    font-size: clamp(15px, 1.9vw, 19px);
+    color: var(--amber);
+    margin-bottom: 18px;
+    letter-spacing: .04em;
+}
+
+.intro__headline {
+    font-family: var(--f-display);
+    font-weight: 900;
+    font-size: clamp(36px, 5.4vw, 54px);
+    line-height: 1.02;
+    letter-spacing: -.02em;
+    margin: 0 0 clamp(30px, 5vw, 52px);
+}
+
+/* druga linija je obrisana (outline) — kontrast bez neona */
+.intro__headline-alt {
+    -webkit-text-stroke: 1.5px var(--paper);
+    color: transparent;
+}
+
+/* --- lista sa bullet stavkama, u stilu spec tabele --- */
+.speclist {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line);
+}
+
+.speclist__item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: clamp(14px, 2.4vw, 26px);
+    align-items: start;
+    padding: clamp(18px, 2.6vw, 26px) clamp(8px, 1.6vw, 16px);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    transition: background .25s ease, padding-left .25s ease;
+}
+
+/* akcentna linija koja se izvlači sa leve strane na hover */
+.speclist__item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--amber);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform .3s cubic-bezier(.16, 1, .3, 1);
+}
+
+.speclist__item:hover {
+    background: rgba(236, 232, 225, .03);
+    padding-left: clamp(16px, 2.4vw, 26px);
+}
+
+.speclist__item:hover::before {
+    transform: scaleY(1);
+}
+
+.speclist__idx {
+    font-family: var(--f-pixel);
+    font-size: clamp(20px, 2.4vw, 23px);
+    color: var(--amber);
+    line-height: 1.6;
+    padding-top: 3px;
+    flex: none;
+}
+
+.speclist__body h3 {
+    font-family: var(--f-display);
+    font-weight: 700;
+    /* ranije je min bio veći od max (25px .. 21px), pa se vrednost
+       zaglavljivala na 25px na svakoj širini i nije skalirala */
+    font-size: clamp(18px, 2.2vw, 25px);
+    line-height: 1.25;
+    margin: 0 0 7px;
+    letter-spacing: -.01em;
+}
+
+.speclist__body p {
+    font-size: clamp(13px, 1.5vw, 14.5px);
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 0;
+    max-width: 52ch;
+}
+
+.speclist__status {
+    font-family: var(--f-mono);
+    font-size: clamp(10px, 1.3vw, 11.5px);
+    color: var(--cyan);
+    letter-spacing: .06em;
+    padding-top: 4px;
+    flex: none;
+    opacity: .55;
+    transition: opacity .25s ease;
+}
+
+.speclist__item:hover .speclist__status {
+    opacity: 1;
+}
+
+.intro__closer {
+    width: 150%;
+    margin-top: clamp(26px, 4vw, 40px);
+    font-family: var(--f-term);
+    font-size: clamp(30px, 3.4vw, 39px);
+    line-height: 1.4;
+    color: var(--paper);
+}
+
+/* ================= ZAJEDNIČKA TEKSTURA (intro + monitor) =================
+   Pozadina više nije element unutar intro sekcije nego sloj koji drži
+   obe sekcije. Zbog toga obe moraju da budu providne — inače bi svojom
+   bojom prekrile mrežu ispod sebe. */
+.textured {
+    position: relative;
+    background: var(--void);
+}
+
+/* OBLIK teksture.
+   Dva sloja maske se sabiraju (podrazumevano ponašanje kod više
+   mask slojeva), pa je vidljivo tamo gde važi PRVO ili DRUGO:
+     1. desna traka  — pravougaonik uz desnu ivicu
+     2. sve ispod intro sekcije — puna širina iza monitora
+   Rezultat: u intro sekciji uzan pravougaonik, u sekciji sa
+   monitorom pozadina preko cele širine. `--intro-h` postavlja JS. */
+.textured__bg {
+    --strip: clamp(280px, 32vw, 430px);
+    --intro-h: 0px;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    /* Prelazi su POSTEPENI, ne oštri rezovi. Sa tvrdim granicama je
+       tamo gde se traka širi u punu širinu nastajao vidljiv ugao u
+       obliku slova L — sada se obe ivice stapaju pa se ugao ne vidi. */
+    -webkit-mask-image:
+        linear-gradient(90deg,
+            transparent 0 calc(100% - var(--strip)),
+            #000 calc(100% - var(--strip) + 90px)),
+        linear-gradient(180deg,
+            transparent 0 calc(var(--intro-h) - 260px),
+            #000 var(--intro-h));
+    mask-image:
+        linear-gradient(90deg,
+            transparent 0 calc(100% - var(--strip)),
+            #000 calc(100% - var(--strip) + 90px)),
+        linear-gradient(180deg,
+            transparent 0 calc(var(--intro-h) - 260px),
+            #000 var(--intro-h));
+}
+
+/* gašenje pri dnu je odvojeno u svoj sloj — da se ne bije sa maskom
+   oblika iznad (dve maske na istom elementu se ne mogu ukrstiti) */
+.grid-clip {
+    position: absolute;
+    inset: 0;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 97%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 97%);
+}
+
+/* Kockice su opet pojedinačni elementi — svaka sa svojom nasumičnom
+   svetlinom i tonom, kao i pre. Promenjena je samo GUSTINA: ciljana
+   ćelija je 44px umesto 80px, uz gornju granicu broja elemenata. */
+.grid-field {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    gap: 3px;
+    padding: 3px;
+}
+
+/* Opacitet je podignut jer su kockice sitnije: na 44px je površina
+   skoro 3.5 puta manja nego na 80px, pa je isti procenat postao
+   nevidljiv (na 3.5% kockica je #121214 preko pozadine #0A0A0D). */
+.grid-field span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--paper);
+    opacity: .09;
+    transition: opacity .3s ease, transform .3s ease;
+}
+
+.grid-field span.is-lit {
+    opacity: .85 !important;
+    transform: scale(1.12);
+}
+
+/* svetlosna traka koja putuje naniže dok se skroluje */
+.textured__beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(236, 232, 225, .62), transparent);
+    transform: translateY(var(--beam-y, 0px));
+    opacity: 0;
+    transition: opacity .4s ease;
+}
+
+.textured__beam.is-on {
+    opacity: 1;
+}
+
+@media (max-width:900px) {
+
+    /* na telefonu nema mesta za usku traku — tekstura ide punom širinom
+       kroz obe sekcije */
+    .textured__bg {
+        --strip: 100%;
+    }
+
+    /* Pošto tekstura ide ispod celog teksta, tekstu treba podloga.
+       `.intro` ima z-index 1 i pravi svoj stacking kontekst, pa sloj sa
+       z-index:-1 pada IZA teksta ali i dalje IZNAD mreže. */
+    .intro::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: linear-gradient(180deg,
+                rgba(10, 10, 13, .45) 0%,
+                rgba(10, 10, 13, .86) 14%,
+                rgba(10, 10, 13, .86) 86%,
+                rgba(10, 10, 13, .45) 100%);
+    }
+
+    .speclist__body {
+        padding-right: 0;
+        margin-right: 0;
+        max-width: 100%;
+    }
+
+    .speclist__body h3 {
+        width: 110%;
+        font-size: clamp(24px, 2.2vw, 26px);
+    }
+
+    /* `width: 150%` je na telefonu izlazilo van ekrana */
+    .intro__closer {
+        width: 100%;
+        text-align: center;
+        font-size: clamp(31px, 6.4vw, 36px);
+    }
+
+    .speclist__body p {
+        color: rgba(236, 232, 225, .8);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .textured__beam {
+        display: none;
+    }
+
+    .grid-field span {
+        opacity: .13;
+    }
+}
+
+/* ================= OFFERINGS — native sticky monitor ================= */
+.offerings {
+    position: relative;
+    z-index: 1;
+    margin-top: 40px;
+    margin-bottom: 40px;
+    padding: 50px;
+    background: transparent;
+}
+
+.offerings__spacer {
+    position: relative;
+    height: 400vh;
+}
+
+.offerings__pin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 2.2vw, 26px);
+    padding: clamp(20px, 4vw, 40px) clamp(14px, 5vw, 60px);
+    overflow: hidden;
+}
+
+.offerings__intro-label {
+    text-align: center;
+    max-width: 100%;
+    flex: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: clamp(10px, 3vw, 34px);
+}
+
+.offerings__intro-label h2 {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: clamp(18px, 3.2vw, 38px);
+    line-height: 1.15;
+    margin: 0;
+}
+
+.offerings__stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 3.5vw, 56px);
+    width: 100%;
+    max-width: 1180px;
+    min-height: 0;
+    flex: 1 1 auto;
+}
+
+/* MONITOR — ravna verzija.
+   Ranije: debela plastika sa gradijentima, zaobljenjem od 24px, vratom i
+   postoljem, faseta i jakih senki. Uz hairline jezik ostatka sajta to je
+   izgledalo kao predmet iz drugog sajta. Sada: tanak obris, jedva vidljiva
+   podloga i ugaone oznake — isto kao okviri u ostalim sekcijama. */
+
+/* ================= MONITOR =================
+   Tanak grafitni okvir sa postoljem, mirna tamna površina ekrana i
+   tipografija kao na ostatku sajta. Bez skenlinija, bljeskova i nagiba.
+   Amber je samo u malom tagu i ikoni. */
+.offerings__stage {
+    max-width: 1340px;
+}
+
+.monitor {
+    --bezel: clamp(8px, 1vw, 14px);
+    --stand: clamp(24px, 3.6vw, 48px);
+    position: relative;
+    flex: none;
+    width: min(1120px, 100%, calc((100svh - 210px) * 1.6));
+    margin-bottom: calc(var(--stand) + 18px);
+    padding: var(--bezel) var(--bezel) calc(var(--bezel) * 2.7);
+    border-radius: clamp(14px, 1.7vw, 24px);
+    background: linear-gradient(165deg, #3a3a42 0%, #1e1e23 36%, #121216 100%);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, .09),
+        inset 0 1px 0 rgba(255, 255, 255, .2),
+        0 60px 90px -44px rgba(0, 0, 0, .95),
+        0 0 140px -40px rgba(236, 232, 225, .09);
+}
+
+/* vrat i postolje */
+.monitor::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: clamp(70px, 13%, 160px);
+    height: var(--stand);
+    transform: translateX(-50%);
+    clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+    background: linear-gradient(90deg, #17171b, #34343c 48%, #17171b);
+}
+
+.monitor::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(100% + var(--stand));
+    width: clamp(130px, 30%, 340px);
+    height: 7px;
+    transform: translateX(-50%);
+    border-radius: 0 0 10px 10px;
+    background: linear-gradient(180deg, #3a3a42, #17171b);
+    box-shadow: 0 26px 34px -10px rgba(0, 0, 0, .85);
+}
+
+.monitor__vents,
+.monitor__flash,
+.monitor__roll { display: none; }
+
+.monitor__label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--bezel) * .8);
+    text-align: center;
+    font-family: var(--f-mono);
+    font-size: clamp(8px, .9vw, 10px);
+    letter-spacing: .42em;
+    text-indent: .42em;
+    color: rgba(236, 232, 225, .3);
+}
+
+.monitor__screen {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: clamp(6px, .8vw, 10px);
+    background:
+        radial-gradient(60% 50% at 0% 100%, rgba(255, 176, 32, .07), transparent 70%),
+        radial-gradient(120% 90% at 18% 0%, #17171d 0%, #0B0B0E 62%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05);
+}
+
+/* odsjaj stakla */
+.monitor__screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    background: linear-gradient(118deg, rgba(255, 255, 255, .06) 0%, rgba(255, 255, 255, .015) 26%, transparent 44%);
+}
+
+.monitor__screen.is-refreshing { animation: screenRefresh .7s var(--ease); }
+
+@keyframes screenRefresh {
+    0% { filter: brightness(1.18); }
+    100% { filter: brightness(1); }
+}
+
+/* segmenti napretka pri dnu ekrana */
+.monitor__bar {
+    --pad-s: clamp(18px, 3.4vw, 54px);
+    position: absolute;
+    left: var(--pad-s);
+    right: var(--pad-s);
+    bottom: clamp(14px, 2.2vw, 30px);
+    z-index: 4;
+    display: flex;
+    gap: 6px;
+}
+
+.monitor__bar i {
+    flex: 1;
+    height: 2px;
+    background: rgba(236, 232, 225, .16);
+    position: relative;
+    overflow: hidden;
+}
+
+.monitor__bar i::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--amber);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .8s var(--ease);
+}
+
+.monitor__bar i.is-done::after,
+.monitor__bar i.is-active::after { transform: scaleX(1); }
+
+.program {
+    --pad-s: clamp(18px, 3.4vw, 54px);
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding: var(--pad-s) var(--pad-s) calc(var(--pad-s) + clamp(14px, 2vw, 26px));
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(14px);
+    transition: opacity .55s ease, transform .8s var(--ease), visibility .55s;
+    font-family: var(--f-sans);
+    color: var(--paper);
+}
+
+.program.active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.program__icon {
+    position: absolute;
+    top: var(--pad-s);
+    left: var(--pad-s);
+    width: clamp(26px, 3vw, 40px);
+    height: clamp(26px, 3vw, 40px);
+    color: var(--amber);
+    stroke-width: 1.6;
+}
+
+.program__n {
+    position: absolute;
+    top: var(--pad-s);
+    right: var(--pad-s);
+    font-family: var(--f-mono);
+    font-size: clamp(10px, 1vw, 12.5px);
+    letter-spacing: .12em;
+    color: rgba(236, 232, 225, .4);
+}
+
+.program__tag {
+    margin: 0 0 clamp(10px, 1.4vw, 20px);
+    font-family: var(--f-mono);
+    font-size: clamp(10.5px, 1.1vw, 14px);
+    letter-spacing: .02em;
+    color: var(--amber);
+}
+
+.program h3 {
+    margin: 0 0 clamp(12px, 1.6vw, 24px);
+    font-family: var(--f-sans);
+    font-weight: 500;
+    font-size: clamp(36px, 6.4vw, 104px);
+    line-height: .92;
+    letter-spacing: -.06em;
+    color: var(--paper);
+}
+
+.program p:not(.program__tag) {
+    margin: 0;
+    max-width: 34em;
+    font-family: var(--f-sans);
+    font-size: clamp(14.5px, 1.45vw, 22px);
+    line-height: 1.4;
+    letter-spacing: -.01em;
+    color: rgba(236, 232, 225, .68);
+}
+
+.program p b { font-weight: 500; color: var(--paper); }
+
+/* veliki ekran: širi, 16:9 kadar */
+@media (min-width: 1280px) {
+    .monitor { width: min(1320px, 100%, calc((100svh - 220px) * 1.78)); }
+    .monitor__screen { aspect-ratio: 16 / 9; }
+}
+
+/* telefon: monitor puna širina, uspravniji kadar, bez postolja */
+@media (max-width: 760px) {
+    .offerings { padding: 0 12px; margin: 0; }
+    .offerings__spacer { height: 340vh; }
+    .offerings__pin { padding: 70px 0 24px; gap: 0; }
+    .offerings__stage { flex: 0 1 auto; }
+
+    .monitor {
+        --bezel: 7px;
+        width: 100%;
+        margin-bottom: 0;
+        border-radius: 16px;
+        padding-bottom: 22px;
+    }
+
+    .monitor::before,
+    .monitor::after { display: none; }
+
+    .monitor__label { bottom: 6px; font-size: 7.5px; }
+
+    .monitor__screen {
+        aspect-ratio: 4 / 5.2;
+        max-height: calc(100svh - 190px);
+        width: 100%;
+    }
+
+    .program h3 { font-size: clamp(34px, 11vw, 48px); }
+    .program p:not(.program__tag) { font-size: 15px; line-height: 1.42; }
+    .program__tag { font-size: 11px; }
+}
+
+/* niski ekrani (telefon u landscape-u) */
+@media (max-height: 520px) and (min-width: 761px) {
+    .offerings__pin { padding-top: 56px; }
+    .monitor { width: min(100%, calc((100svh - 130px) * 1.6)); }
+    .program h3 { font-size: clamp(28px, 5vw, 56px); }
+}
+
+/* ================= TRAKA (band) — kontrastni prekid ================= */
+.band {
+    background: var(--void);
+    padding: clamp(46px, 8vw, 96px) 0;
+    overflow: clip;
+}
+
+/* strip je širi od ekrana i zarotiran, pa "iseca" stranicu po dijagonali */
+.band__strip {
+    width: 116%;
+    height: 500px;
+    margin-left: -8%;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: var(--void-2);
+    padding: clamp(10px, 1.6vw, 20px) 0;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.band__track {
+    display: flex;
+    width: max-content;
+    animation: bandSlide 26s linear infinite;
+}
+
+.band__track span {
+    display: flex;
+    align-items: center;
+    gap: clamp(18px, 3vw, 46px);
+    padding-right: clamp(18px, 3vw, 46px);
+    font-family: var(--f-display);
+    font-weight: 900;
+    font-size: clamp(62px, 19vw, 350px);
+    line-height: 1.05;
+    letter-spacing: -.04em;
+    white-space: nowrap;
+    color: var(--paper);
+}
+
+/* naizmenično puno / obrisano — odatle kontrast */
+.band__track em {
+    font-style: normal;
+    -webkit-text-stroke: 1.5px var(--paper);
+    color: transparent;
+}
+
+.band__track i {
+    font-style: normal;
+    color: var(--amber);
+    font-size: .6em;
+}
+
+@keyframes bandSlide {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+/* Na telefonu je odlučivao SREDNJI član clamp-a (19vw ≈ 74px na 390px
+   ekranu), pa dizanje maksimuma sa 350 na 800 nije imalo nikakav efekat —
+   maksimum se aktivira tek preko ~1840px širine. Zato se ovde menja sam
+   vw faktor. Visina trake ide na `auto` da se tekst ne seče kad naraste. */
+@media (max-width:760px) {
+    .band {
+        padding: clamp(30px, 7vw, 60px) 0;
+    }
+
+    .band__strip {
+        height: auto;
+        padding: clamp(14px, 4vw, 26px) 0;
+    }
+
+    .band__track span {
+        font-size: clamp(88px, 30vw, 190px);
+        line-height: 1;
+        gap: 20px;
+        padding-right: 20px;
+    }
+
+    .band__track em {
+        -webkit-text-stroke-width: 1px;
+    }
+}
+
+@media (prefers-reduced-motion:reduce) {
+    .band__track {
+        animation: none;
+    }
+}
