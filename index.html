@@ -3,59 +3,44 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0F0F12">
+<meta name="theme-color" content="#0A0A0D">
 <title>DK3 Development — Softver koji radi</title>
 <meta name="description" content="DK3 Development — razvoj sajtova, web aplikacija, desktop aplikacija i IT savetovanje. Niš, Srbija.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=JetBrains+Mono:wght@400;500;600;700&family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Unbounded:wght@400;700;900&family=JetBrains+Mono:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="offerings.css">
 </head>
 <body>
 
   <header class="topbar">
-    <a href="#pocetna" class="topbar__brand"><span class="topbar__dot"></span>DK3_DEVELOPMENT</a>
-    <nav class="topbar__nav">
-      <a href="#pocetna">Početna</a>
+    <a href="#pocetna" class="topbar__brand">DK3 Development</a>
+    <nav class="topbar__nav" aria-label="Glavna navigacija">
       <a href="#usluge">Usluge</a>
       <a href="#projekti">Projekti</a>
       <a href="#omeni">O meni</a>
       <a href="#kontakt">Kontakt</a>
     </nav>
-    <span class="topbar__clock" id="clock">00:00</span>
   </header>
 
   <!-- ================= HERO ================= -->
   <section class="hero" id="pocetna">
+    <p class="hero__lead">Stojimo iza platforme NišEvents. Naši sajtovi <b>dovode klijente i publiku</b> i rade posao umesto vas.</p>
 
-    <div class="hero__boot" id="bootBox" aria-hidden="true">
-      <p class="line">DK3 DEVELOPMENT · 2023-2026</p>
-      <p class="line">UČITAVAM DK3_OS ...</p>
-      <p class="line">COMPILING: java · c# · javascript · sql ... <span class="ok">[OK]</span></p>
-      <p class="line">POKREĆEM SISTEM ... <span class="ok">[OK]</span></p>
+    <h1 class="hero__title">
+      <span class="line"><span>DK3</span></span>
+      <span class="line"><span>Development<i>.</i></span></span>
+    </h1>
+
+    <div class="hero__foot">
+      <span>Niš, Srbija — i online</span>
+      <span>Sajtovi, aplikacije, softver</span>
+      <span class="hero__cue">Skrolujte</span>
     </div>
-
-    <!-- polje termina: reči puni JS, raspored je sfera koja se okreće -->
-    <div class="hero__field" id="heroField" aria-hidden="true"></div>
-
-    <div class="hero__main" id="heroMain">
-      <p class="hero__eyebrow">// System.out.print("Dobro došli!")</p>
-
-      <h1 class="hero__title" id="heroTitle">
-        <span class="outline" data-split id="scrambleDK3">DK3</span><span class="hero__title-row"><span data-split id="scrambleDEV">DEVELOPMENT</span><span class="cursor">_</span></span>
-      </h1>
-
-      <p class="hero__tagline">Da, mi stojimo iza NišEvents-a, da <span class="mark">naši sajtovi dovode klijente i publiku</span>, da naši sajtovi rade posao umesto tebe.</p>
-
-      <div class="hero__cta">
-        <a href="#kontakt" class="btn btn--primary">Kontaktiraj nas <i>▸</i></a>
-        <a href="#usluge" class="btn btn--quiet">Vidi usluge <i>↓</i></a>
-      </div>
-    </div>
-
   </section>
 
-  <!-- ================= TEKSTURISANI BLOK =================
+  <!-- ================= ŠTA NUDIMO — nepromenjeno =================
        Intro i sekcija sa monitorom dele JEDNU pozadinu: mreža ide
        neprekidno kroz obe i gasi se pri dnu. Zato su obe unutar
        .textured — inače pozadina ne bi mogla da pređe granicu sekcije.
@@ -217,425 +202,286 @@
     </div>
   </section>
 
-  <!-- ================= NIŠEVENTS — case study =================
-       BROJKE MENJAŠ OVDE: data-count je konačna vrednost,
-       data-suffix je ono što ide posle broja (+ ili %).
-       Sliku zameni u images/projects/niseventsstats.png
-  -->
-  <section class="case" id="nisevents">
-    <div class="case__inner">
+  <!-- ================= SVETLA PLOČA ================= -->
+  <main class="sheet">
 
-      <div class="case__text">
-        <h2 class="case__title" data-reveal="mask">NIŠ<br><em>EVENTS</em></h2>
-        <p class="case__lead" data-reveal="blur">
-          Volimo da kazemo da je NisEvents frontman prikaza naseg rada.
-          <span class="mark">Dobar korisnicki interfejs, kombinovan sa strateskim SEO podesavanje i pouzdanim backendom, dovodi posetioce i klijente organizatorima u Nišu.  </span>
-        </p>
+    <!-- ================= NIŠEVENTS — case study =================
+         BROJKE MENJAŠ OVDE: data-count je konačna vrednost,
+         data-suffix je ono što ide posle broja (+ ili %). -->
+    <section class="sec case" id="nisevents">
+      <div class="sec__label"><span>Studija slučaja</span><span>2025 — 2026</span></div>
+      <h2 class="h-xl" data-reveal>NišEvents</h2>
 
-        <ul class="case__stats">
-          <li data-reveal>
-            <b data-count="90000" data-suffix="+">0</b>
-            <span>event count</span>
-          </li>
-          <li data-reveal>
-            <b data-count="11000" data-suffix="+">0</b>
-            <span>jedinstvenih posetilaca</span>
-          </li>
-          <li data-reveal>
-            <b data-count="340" data-suffix="+">0</b>
-            <span>objavljenih događaja</span>
-          </li>
-        </ul>
+      <div class="case__grid">
+        <div class="case__text">
+          <p class="case__lead" data-reveal>
+            NišEvents je najbolji prikaz našeg rada. <span>Dobar korisnički interfejs, strateško SEO podešavanje i pouzdan backend dovode posetioce i klijente organizatorima u Nišu.</span>
+          </p>
 
-        <a href="https://nisevents.com" target="_blank" rel="noopener" class="proj-row__link" data-reveal>
-          <span>POSETI NIŠEVENTS</span><i>↗</i>
-        </a>
+          <ul class="case__stats">
+            <li data-reveal>
+              <b data-count="90000" data-suffix="+">0</b>
+              <span>event count</span>
+            </li>
+            <li data-reveal>
+              <b data-count="11000" data-suffix="+">0</b>
+              <span>jedinstvenih posetilaca</span>
+            </li>
+            <li data-reveal>
+              <b data-count="340" data-suffix="+">0</b>
+              <span>objavljenih događaja</span>
+            </li>
+          </ul>
+
+          <a href="https://nisevents.com" target="_blank" rel="noopener" class="link" data-reveal>Posetite NišEvents</a>
+        </div>
+
+        <figure class="case__fig" data-reveal>
+          <img src="images/projects/niseventsstats.png" alt="NišEvents — statistika posećenosti" loading="lazy">
+          <figcaption>Statistika posećenosti, NišEvents</figcaption>
+        </figure>
       </div>
+    </section>
 
-      <div class="case__device" data-reveal>
-        <div class="monitor monitor--case">
-          <div class="monitor__vents"></div>
-          <div class="monitor__screen">
-            <img src="images/projects/niseventsstats.png" alt="NišEvents — statistika posećenosti" loading="lazy">
-            <div class="monitor__sweep"></div>
-            <div class="monitor__roll"></div>
+    <!-- ================= O MENI ================= -->
+    <section class="sec about" id="omeni">
+      <div class="sec__label"><span>O meni</span><span>Niš — online</span></div>
+
+      <div class="about__grid">
+        <div class="about__text">
+          <h2 class="h-lg" data-reveal>Dušan<br>Kocić</h2>
+          <p class="about__role" data-reveal>CEO i CTO · DK3 Development · NišEvents</p>
+
+          <p class="about__lead" data-reveal>
+            Student sam informacionih tehnologija i u ovom svetu sam od 2021. godine. U međuvremenu sam pokrenuo DK3 Development,
+            koji trenutno broji 10+ isporučenih projekata, a 2026. godine i platformu NišEvents sa preko 11.000 posetilaca.
+            Sa timom web dizajnera i SEO stručnjaka biznisima obezbeđujemo širok spektar softvera.
+          </p>
+
+          <dl class="spec" data-reveal>
+            <div><dt>Lokacija</dt><dd>Online, Niš, Srbija</dd></div>
+            <div><dt>Frontend</dt><dd>HTML · CSS · JavaScript · React · Bootstrap</dd></div>
+            <div><dt>Backend</dt><dd>Java / Spring Boot · PHP / Laravel · C# / ASP.NET</dd></div>
+            <div><dt>Baze</dt><dd>MySQL · PostgreSQL · Supabase</dd></div>
+            <div><dt>Desktop</dt><dd>JavaFX · C#</dd></div>
+          </dl>
+
+          <div class="about__links" data-reveal>
+            <a href="#kontakt" class="link">Kontakt</a>
+            <a href="https://www.linkedin.com/in/dusan-kocic-4a0812342/" target="_blank" rel="noopener" class="link">LinkedIn</a>
           </div>
-          <div class="monitor__label">NIŠEVENTS · ANALYTICS</div>
+        </div>
+
+        <div class="about__portrait" data-reveal>
+          <img src="images/projects/portretSAJT.jpg" alt="Dušan Kocić — DK3 Development" loading="lazy">
         </div>
       </div>
+    </section>
 
-    </div>
-  </section>
-
-
-  
-  <section class="about" id="omeni">
-
-    <div class="about__inner">
-      <div class="about__text">
-        <span class="tag" data-reveal>C:\DK3\O_MENI&gt; whoami</span>
-
-        <h2 class="about__title" data-reveal="mask">DUŠAN KOCIĆ</h2>
-        <p class="about__role" data-reveal>CEO I CTO · DK3 Development · NišEvents</p>
-
-        <p class="about__lead" data-reveal="blur">
-          Student sam Informacionih Tehnologija i u ovom svetu sam od 2021. godine. U međuvremenu sam pokrenuo DK3 Development 
-          koji trenutno broji 10+ isporucenih projekata, a 2026. godine i NišEvents platformu sa preko 11.000 posetilaca.
-          Sa timom web dizajnera i SEO strucnjaka, obezbedjujemo biznisima siroki spektar softvera. 
-        </p>
-
-        <ul class="spec" data-reveal>
-          <li>
-            <span class="spec__k">lokacija</span>
-            <i class="spec__dots"></i>
-            <span class="spec__v">Online, Niš, Srbija </span>
-          </li>
-          <li>
-            <span class="spec__k">frontend</span>
-            <i class="spec__dots"></i>
-            <span class="spec__v">HTML · CSS · JavaScript · React · Bootstrap</span>
-          </li>
-          <li>
-            <span class="spec__k">backend</span>
-            <i class="spec__dots"></i>
-            <span class="spec__v">Java / SpringBoot · PHP / Laravel · C# / ASP.NET</span>
-          </li>
-          <li>
-            <span class="spec__k">baze </span>
-            <i class="spec__dots"></i>
-            <span class="spec__v">MySQL · PostgreSQL · Supabase</span>
-          </li>
-          <li>
-            <span class="spec__k">desktop</span>
-            <i class="spec__dots"></i>
-            <span class="spec__v">JavaFX · C#</span>
-          </li>
-        </ul>
-
-        <a href="#kontakt" class="proj-row__link" data-reveal>
-          <span>KONTAKT</span><i>↓</i>
-        </a>
-
-        <a href="https://www.linkedin.com/in/dusan-kocic-4a0812342/" target="_blank" rel="noopener" class="proj-row__link" data-reveal>
-          <span>LINKED IN</span><i>↓</i>
-        </a>
+    <!-- ================= PROJEKTI =================
+         Kartice se slažu jedna preko druge pri skrolu (sticky + JS koji
+         blago smanjuje prethodnu). Boja kartice: pcard--dark, pcard--sand
+         ili bez klase (svetla). Svaka ima desktop i mobilnu sliku;
+         klik na sliku otvara uvećan prikaz. -->
+    <section class="sec projects" id="projekti">
+      <div class="projects__head">
+        <div class="sec__label"><span>Projekti</span><span>Izbor, 2025 — 2026</span></div>
+        <h2 class="h-xl" data-reveal>Izabrani<br>projekti</h2>
       </div>
-    </div>
 
-    <div class="about__portrait" data-reveal="line">
-      <div class="about__frame">
-        <div class="scatter" id="aboutScatter" aria-hidden="true"></div>
-      </div>
-      <img class="about__img" src="images/projects/portretSAJT-removebg-preview.png" alt="Dušan Kocić — DK3 Development" loading="lazy">
-    </div>
+      <div class="projects__list" id="projectStack">
 
-  </section>
-
-  <!-- ================= PROJECTS =================
-       Svaki projekat ima DVE slike: desktop (u monitoru) i mobilni
-       (u telefonu). Nazivi mobilnih fajlova su `-mobile` varijante —
-       dodaj ih u images/projects/.
-       Klik na bilo koji ekran otvara uvećan prikaz.
-  -->
-  <section class="projects" id="projekti">
-    <div class="projects__head">
-      <!-- <span class="tag" data-reveal>C:\DK3\PROJEKTI&gt; dir /w</span> -->
-      <h2 data-reveal="mask">IZABRANI <br><em>PROJEKTI</em></h2>
-    </div>
-
-    <div class="projects__list">
-
-      <article class="proj-row proj-row--reverse" data-reveal>
-
-        <div class="proj-row__devices">
-
-          <div class="monitor monitor--proj">
-            <div class="monitor__screen" data-zoom="images/projects/nisevents132.png" data-zoom-alt="NišEvents — desktop">
+        <article class="pcard" style="--n:0">
+          <div class="pcard__info">
+            <div class="pcard__meta"><span>2025 / 2026</span><span>Full-stack</span></div>
+            <h3>NišEvents</h3>
+            <p class="pcard__text">Platforma za lokalna dešavanja u Nišu: pretraga, filteri i objava događaja. Full-stack sistem koji je vodeća platforma za promociju događaja na teritoriji Niša.</p>
+            <p class="pcard__result">Skalabilna, SEO optimizovana i bezbedna platforma preko koje administratori objavljuju događaje, a prati je na hiljade korisnika.</p>
+            <ul class="pcard__tags"><li>Spring Boot</li><li>Java</li><li>MySQL</li><li>Railway</li><li>Spring Security</li><li>Web dizajn</li></ul>
+            <a href="https://nisevents.com" target="_blank" rel="noopener" class="link">Otvori projekat</a>
+          </div>
+          <div class="pcard__media">
+            <div class="pcard__stage">
+            <button type="button" class="pcard__desk" data-zoom="images/projects/nisevents132.png" data-zoom-alt="NišEvents — desktop prikaz">
               <img src="images/projects/nisevents132.png" alt="NišEvents — desktop prikaz" loading="lazy">
-              <div class="monitor__sweep"></div>
-              <div class="monitor__roll"></div>
-            </div>
-            <div class="monitor__label">DESKTOP</div>
-          </div>
-
-          <div class="phone">
-            <div class="phone__screen" data-zoom="images/projects/niseveMOBILE.png" data-zoom-alt="NišEvents — mobilni">
+            </button>
+            <button type="button" class="pcard__phone" data-zoom="images/projects/niseveMOBILE.png" data-zoom-alt="NišEvents — mobilni prikaz">
               <img src="images/projects/niseveMOBILE.png" alt="NišEvents — mobilni prikaz" loading="lazy">
-              <div class="monitor__sweep"></div>
+            </button>
             </div>
-            <span class="phone__notch"></span>
           </div>
+        </article>
 
-        </div>
-
-        <div class="proj-row__info">
-          <div class="proj-row__meta">
-            <span>2025/6</span><i></i><span>FULL-STACK</span>
+        <article class="pcard pcard--dark" style="--n:1">
+          <div class="pcard__info">
+            <div class="pcard__meta"><span>2026</span><span>Frontend + Supabase</span><span>Online</span></div>
+            <h3>Trener Miloške</h3>
+            <p class="pcard__text">Sajt za ličnog trenera sa online prijavama i korisničkim nalozima.</p>
+            <p class="pcard__result">Podaci prikupljeni putem kviza stižu na jedno mesto, a vlasnik po potrebi otvara delove sajta.</p>
+            <ul class="pcard__tags"><li>HTML / CSS / JS</li><li>Supabase</li><li>EmailJS</li><li>Google Analytics</li><li>SEO</li><li>Web dizajn</li></ul>
+            <a href="https://trenermiloske.com" target="_blank" rel="noopener" class="link">Otvori projekat</a>
           </div>
-          <h3 data-reveal="mask">NIŠ<em>EVENTS</em></h3>
-          <p>Platforma za lokalna dešavanja u Nišu — pretraga, filteri, objava događaja. Full-Stack sistem koji je vodeca platforma za promociju dogadjaja na teritoriji Nisa</p>
-          <p class="proj-row__result">Skalabilna, SEO optimizovana, bezbedna platforma preko koje admini ubacuju dogadjaje koju prati na hiljade korisnika.</p>
-          <div class="proj-row__tags"><span>SpringBoot</span><span>Java</span><span>MySQL</span><span>Railway</span><span>SpringSecurity</span><span>Web Design</span></div>
-          <a href="https://nisevents.com" target="_blank" rel="noopener" class="proj-row__link">
-            <span>OTVORI PROJEKAT</span><i>↗</i>
-          </a>
-        </div>
-
-      </article>
-
-      <article class="proj-row" data-reveal>
-
-        <div class="proj-row__devices">
-
-          <div class="monitor monitor--proj">
-            <div class="monitor__screen" data-zoom="images/projects/miloskeKmp.png" data-zoom-alt="TrenerMiloske.com — desktop">
+          <div class="pcard__media">
+            <div class="pcard__stage">
+            <button type="button" class="pcard__desk" data-zoom="images/projects/miloskeKmp.png" data-zoom-alt="TrenerMiloske.com — desktop prikaz">
               <img src="images/projects/miloskeKmp.png" alt="TrenerMiloske.com — desktop prikaz" loading="lazy">
-              <div class="monitor__sweep"></div>
-              <div class="monitor__roll"></div>
-            <span class="proj-row__badge">LIVE</span>
-            </div>
-            <div class="monitor__label">DESKTOP</div>
-          </div>
-
-          <div class="phone">
-            <div class="phone__screen" data-zoom="images/projects/miloskeMob.png" data-zoom-alt="TrenerMiloske.com — mobilni">
+            </button>
+            <button type="button" class="pcard__phone" data-zoom="images/projects/miloskeMob.png" data-zoom-alt="TrenerMiloske.com — mobilni prikaz">
               <img src="images/projects/miloskeMob.png" alt="TrenerMiloske.com — mobilni prikaz" loading="lazy">
-              <div class="monitor__sweep"></div>
+            </button>
             </div>
-            <span class="phone__notch"></span>
           </div>
+        </article>
 
-        </div>
-
-        <div class="proj-row__info">
-          <div class="proj-row__meta">
-            <span>2026</span><i></i><span>FrontEnd + Supabase</span>
+        <article class="pcard pcard--sand" style="--n:2">
+          <div class="pcard__info">
+            <div class="pcard__meta"><span>2026</span><span>Vizuelni identitet, web dizajn, animacije</span></div>
+            <h3>Distribucija Ukusa</h3>
+            <p class="pcard__text">Prezentacioni sajt za gastro brend, kompletan ciklus dizajna.</p>
+            <p class="pcard__result">Brend ima isti vizuelni identitet na svim uređajima, orijentisan ka stilu lokala.</p>
+            <ul class="pcard__tags"><li>HTML / CSS / JS</li><li>Galerija</li><li>Animacije</li><li>Responsive</li><li>Web dizajn</li></ul>
+            <!-- kad sajt bude uživo: <a href="https://..." target="_blank" rel="noopener" class="link">Otvori projekat</a> -->
           </div>
-          <h3 data-reveal="mask">TRENER<em>MILOSKE</em></h3>
-          <p>Sajt za ličnog trenera sa online prijavama i korisničkim nalozima.</p>
-          <p class="proj-row__result">Podaci sakupljemi putem kviza stižu na jedno mesto, vlasnik otvara delove sajta po potrebi.</p>
-          <div class="proj-row__tags"><span>HTML/CSS/JS</span><span>Supabase</span><span>EmailJS</span><span>Google Analytics</span><span>SEO</span><span>Web Design</span></div>
-          <a href="https://trenermiloske.com" target="_blank" rel="noopener" class="proj-row__link">
-            <span>OTVORI PROJEKAT</span><i>↗</i>
-          </a>
-        </div>
-
-      </article>
-
-      <article class="proj-row proj-row--reverse" data-reveal>
-
-        <div class="proj-row__devices">
-
-          <div class="monitor monitor--proj">
-            <div class="monitor__screen" data-zoom="images/projects/distukusaKomp.png" data-zoom-alt="Distribucija Ukusa — desktop">
+          <div class="pcard__media">
+            <div class="pcard__stage">
+            <button type="button" class="pcard__desk" data-zoom="images/projects/distukusaKomp.png" data-zoom-alt="Distribucija Ukusa — desktop prikaz">
               <img src="images/projects/distukusaKomp.png" alt="Distribucija Ukusa — desktop prikaz" loading="lazy">
-              <div class="monitor__sweep"></div>
-              <div class="monitor__roll"></div>
-            </div>
-            <div class="monitor__label">DESKTOP</div>
-          </div>
-
-          <div class="phone">
-            <div class="phone__screen" data-zoom="images/projects/distukusaMob.png" data-zoom-alt="Distribucija Ukusa — mobilni">
+            </button>
+            <button type="button" class="pcard__phone" data-zoom="images/projects/distukusaMob.png" data-zoom-alt="Distribucija Ukusa — mobilni prikaz">
               <img src="images/projects/distukusaMob.png" alt="Distribucija Ukusa — mobilni prikaz" loading="lazy">
-              <div class="monitor__sweep"></div>
+            </button>
             </div>
-            <span class="phone__notch"></span>
           </div>
+        </article>
 
-        </div>
-
-        <div class="proj-row__info">
-          <div class="proj-row__meta">
-            <span>2026</span><i></i><span>Vizuelni Identitet + Web Dizajn + Custom Animations</span>
-          </div>
-          <h3 data-reveal="mask">DISTRIBUCIJA<em> UKUSA</em></h3>
-          <p>Prezentacioni sajt za gastro brend, pun ciklus dizajna.</p>
-          <p class="proj-row__result">Brend ima isti vizuelni identitet na svim uređajima, orjentisan ka stilu lokala.</p>
-          <div class="proj-row__tags"><span>HTML/CSS/JS</span><span>Galerija</span><span>Animacije</span><span>Responsive</span><span>Web Design</span></div>
-          <a href="#" class="proj-row__link">
-            <span>OTVORI PROJEKAT</span><i>↗</i>
-          </a>
-        </div>
-
-      </article>
-
-    </div>
-  </section>
-
-
-  <!-- ================= ČESTA PITANJA =================
-       Odgovore menjaj slobodno — cene i rokovi su predlog, proveri ih
-       pre nego što sajt ode uživo.
-  -->
-  <section class="faq" id="faq">
-    <div class="faq__inner">
-
-      <div class="faq__head">
-        <h2 data-reveal="mask">PITANJA KOJA<br><em>NAJČEŠĆE DOBIJAMO</em></h2>
       </div>
+    </section>
 
-      <ul class="faq__list">
+    <!-- ================= ČESTA PITANJA =================
+         Cene i rokovi su predlog — proveri ih pre nego što sajt ode uživo. -->
+    <section class="sec faq" id="faq">
+      <div class="sec__label"><span>Česta pitanja</span><span>Cene, rokovi, saradnja</span></div>
 
-        <li class="faq__item" data-reveal>
-          <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-1">
-            <span class="faq__num">01</span>
-            <span class="faq__text">Koliko košta izrada sajta?</span>
-            <span class="faq__icon" aria-hidden="true"></span>
-          </button>
-          <div class="faq__a" id="faq-1">
-            <div class="faq__a-in">
+      <div class="faq__grid">
+        <div class="faq__side">
+          <h2 class="h-lg" data-reveal>Pitanja</h2>
+          <p data-reveal>Ono što nas klijenti najčešće pitaju pre početka saradnje.</p>
+        </div>
+
+        <ul class="faq__list">
+
+          <li class="faq__item" data-reveal>
+            <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-1">
+              <span>Koliko košta izrada sajta?</span><span class="faq__icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq__a" id="faq-1">
               <p>Zavisi od obima posla. Jednostavan prezentacioni sajt kreće <b>od 200€</b>.
                 Sajt sa formama, galerijom i SEO podešavanjem je u rangu 350–600€.
-                Web aplikacije sa bazom, nalozima i admin panelom se rade po specifikaciji —
-                za njih dobijaš fiksnu ponudu pre početka, bez naknadnih iznenađenja.</p>
+                Web aplikacije sa bazom, nalozima i admin panelom rade se po specifikaciji,
+                a za njih dobijate fiksnu ponudu pre početka, bez naknadnih iznenađenja.</p>
             </div>
-          </div>
-        </li>
+          </li>
 
-        <li class="faq__item" data-reveal>
-          <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-2">
-            <span class="faq__num">02</span>
-            <span class="faq__text">Koliko traje izrada?</span>
-            <span class="faq__icon" aria-hidden="true"></span>
-          </button>
-          <div class="faq__a" id="faq-2">
-            <div class="faq__a-in">
-              <p>Prezentacioni sajt obično 1–2 nedelje od trenutka kad dobijem tekstove i slike.
-                Veći sajtovi i aplikacije 3–6 nedelja. Rok dogovaramo unapred i dobijaš
-                međuverzije da vidiš gde smo, a ne tek gotov proizvod na kraju.</p>
+          <li class="faq__item" data-reveal>
+            <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-2">
+              <span>Koliko traje izrada?</span><span class="faq__icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq__a" id="faq-2">
+              <p>Prezentacioni sajt obično 1–2 nedelje od trenutka kada dobijemo tekstove i slike.
+                Veći sajtovi i aplikacije traju 3–6 nedelja. Rok dogovaramo unapred, a vi dobijate
+                međuverzije, da vidite gde smo, a ne tek gotov proizvod na kraju.</p>
             </div>
-          </div>
-        </li>
+          </li>
 
-        <li class="faq__item" data-reveal>
-          <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-3">
-            <span class="faq__num">03</span>
-            <span class="faq__text">Ko je vlasnik domena i hostinga?</span>
-            <span class="faq__icon" aria-hidden="true"></span>
-          </button>
-          <div class="faq__a" id="faq-3">
-            <div class="faq__a-in">
-              <p>Ti. Domen i hosting idu na tvoje ime i tvoj nalog — ja samo podesim sve
-                da radi. To znači da nisi vezan ni za koga: ako sutra želiš da nastaviš
-                sa nekim drugim, sve ostaje kod tebe.</p>
+          <li class="faq__item" data-reveal>
+            <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-3">
+              <span>Ko je vlasnik domena i hostinga?</span><span class="faq__icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq__a" id="faq-3">
+              <p>Vi. Domen i hosting idu na vaše ime i vaš nalog, a mi samo podesimo da sve radi.
+                Niste vezani ni za koga: ako sutra poželite da nastavite sa nekim drugim,
+                sve ostaje kod vas.</p>
             </div>
-          </div>
-        </li>
+          </li>
 
-        <li class="faq__item" data-reveal>
-          <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-4">
-            <span class="faq__num">04</span>
-            <span class="faq__text">Mogu li sam da menjam sadržaj?</span>
-            <span class="faq__icon" aria-hidden="true"></span>
-          </button>
-          <div class="faq__a" id="faq-4">
-            <div class="faq__a-in">
-              <p>Može, ako to tražiš unapred. Za sajtove gde se sadržaj menja često pravim
-                admin panel kroz koji sam ubacuješ tekst, slike i stavke. Ako se sadržaj
-                menja par puta godišnje, jeftinije je da mi javiš pa ja izmenim.</p>
+          <li class="faq__item" data-reveal>
+            <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-4">
+              <span>Mogu li sam da menjam sadržaj?</span><span class="faq__icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq__a" id="faq-4">
+              <p>Možete, ako to zatražite unapred. Za sajtove gde se sadržaj menja često pravimo
+                admin panel kroz koji sami ubacujete tekst, slike i stavke. Ako se sadržaj
+                menja par puta godišnje, jeftinije je da nam javite pa mi izmenimo.</p>
             </div>
-          </div>
-        </li>
+          </li>
 
-        <li class="faq__item" data-reveal>
-          <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-5">
-            <span class="faq__num">05</span>
-            <span class="faq__text">Šta ako mi kasnije zatreba izmena?</span>
-            <span class="faq__icon" aria-hidden="true"></span>
-          </button>
-          <div class="faq__a" id="faq-5">
-            <div class="faq__a-in">
-              <p>Sitne izmene posle isporuke ne naplaćujem — ispravke, zamena slike,
-                promena broja telefona. Za veće dorade i nove funkcionalnosti dogovaramo
-                se posebno, po satu ili po zadatku.</p>
+          <li class="faq__item" data-reveal>
+            <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-5">
+              <span>Šta ako mi kasnije zatreba izmena?</span><span class="faq__icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq__a" id="faq-5">
+              <p>Sitne izmene posle isporuke ne naplaćujemo: ispravke, zamenu slike, promenu broja telefona.
+                Za veće dorade i nove funkcionalnosti dogovaramo se posebno, po satu ili po zadatku.</p>
             </div>
-          </div>
-        </li>
+          </li>
 
-        <li class="faq__item" data-reveal>
-          <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-6">
-            <span class="faq__num">06</span>
-            <span class="faq__text">Šta ti treba od mene da bismo počeli?</span>
-            <span class="faq__icon" aria-hidden="true"></span>
-          </button>
-          <div class="faq__a" id="faq-6">
-            <div class="faq__a-in">
-              <p>Kratak opis posla, logo ako postoji, tekstovi i slike, i dva-tri sajta
-                koja ti se sviđaju. Ako nemaš tekstove — pomognem oko toga. Ako nemaš
-                predstavu kako treba da izgleda, krenemo od predloga pa ti biraš.</p>
+          <li class="faq__item" data-reveal>
+            <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-6">
+              <span>Šta vam je potrebno od mene da bismo počeli?</span><span class="faq__icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq__a" id="faq-6">
+              <p>Kratak opis posla, logo ako postoji, tekstovi i slike, i dva-tri sajta koja vam se sviđaju.
+                Ako nemate tekstove, pomažemo i oko toga. Ako nemate predstavu kako treba da izgleda,
+                krenemo od predloga pa vi birate.</p>
             </div>
-          </div>
-        </li>
+          </li>
 
-      </ul>
+        </ul>
+      </div>
+    </section>
 
-    </div>
-  </section>
-
-  <!-- ================= LINKEDIN OBJAVE =================
-       VAŽNO: objave sa ličnog profila se NE MOGU povlačiti automatski —
-       LinkedIn to ne dozvoljava bez odobrene API aplikacije. Zato se
-       kartice ispod održavaju ručno: promeni datum, tekst i link.
-       Link kopiraš sa same objave (tri tačke → "Copy link to post").
-  -->
-  <section class="posts" id="objave">
-    <div class="posts__inner">
+    <!-- ================= LINKEDIN OBJAVE =================
+         VAŽNO: objave sa ličnog profila se NE MOGU povlačiti automatski —
+         LinkedIn to ne dozvoljava bez odobrene API aplikacije. Zato se
+         kartice ispod održavaju ručno: promeni datum, tekst i link.
+         Link kopiraš sa same objave (tri tačke → "Copy link to post"). -->
+    <section class="sec posts" id="objave">
+      <div class="sec__label"><span>LinkedIn</span><span>Skorašnje objave</span></div>
 
       <div class="posts__head">
-        <h2 data-reveal="mask">SKORAŠNJE<br><em>OBJAVE</em></h2>
-        <p data-reveal="blur">Pročitajte istaknute objave sa LinkedIn-a, akademska dostignuća, projekte i druge novosti.</p>
-        <a href="https://www.linkedin.com/in/dusan-kocic-4a0812342/" target="_blank" rel="noopener"
-           class="proj-row__link" data-reveal>
-          <span>CEO PROFIL</span><i>↗</i>
-        </a>
+        <h2 class="h-lg" data-reveal>Skorašnje<br>objave</h2>
+        <div>
+          <p data-reveal>Istaknute objave sa LinkedIn-a: akademska dostignuća, projekti i druge novosti.</p>
+          <a href="https://www.linkedin.com/in/dusan-kocic-4a0812342/" target="_blank" rel="noopener" class="link" data-reveal>CEO profil</a>
+        </div>
       </div>
 
-      <div class="posts__deck" id="postsDeck" data-reveal>
+      <div class="posts__deck" id="postsDeck">
 
-        <article class="post" style="--i:0">
-          <div class="post__top">
-            <span class="post__date">april 2026.</span>
-            <span class="post__mark" aria-hidden="true">in</span>
-          </div>
+        <article class="post" data-reveal>
+          <div class="post__top"><span>april 2026.</span><span>LinkedIn</span></div>
           <p class="post__text">$20. 677 users. 1.000 followers. 14 days.
 
 I built a full-stack local event discovery platform for my hometown Niš, "NisEvents" and received 677 different users on the web platform and 1,000 followers on Instagram in 14 days.</p>
-          <a href="https://lnkd.in/p/daxSVe5t"
-             target="_blank" rel="noopener" class="post__link">
-            <span>Pročitaj objavu</span><i>↗</i>
-          </a>
+          <a href="https://lnkd.in/p/daxSVe5t" target="_blank" rel="noopener" class="link">Pročitaj objavu</a>
         </article>
 
-        <article class="post" style="--i:1">
-          <div class="post__top">
-            <span class="post__date">maj 2026.</span>
-            <span class="post__mark" aria-hidden="true">in</span>
-          </div>
-          <p class="post__text">I'm more than honored to share that my scientific paper "Analysis of NAS Device Vulnerabilities and Using Nmap" has been officially published today.
-          </p>
-          <a href="https://lnkd.in/p/dGDYncCi"
-             target="_blank" rel="noopener" class="post__link">
-            <span>Pročitaj objavu</span><i>↗</i>
-          </a>
+        <article class="post" data-reveal>
+          <div class="post__top"><span>maj 2026.</span><span>LinkedIn</span></div>
+          <p class="post__text">I'm more than honored to share that my scientific paper "Analysis of NAS Device Vulnerabilities and Using Nmap" has been officially published today.</p>
+          <a href="https://lnkd.in/p/dGDYncCi" target="_blank" rel="noopener" class="link">Pročitaj objavu</a>
         </article>
 
-        <article class="post" style="--i:2">
-          <div class="post__top">
-            <span class="post__date">decembar 2025.</span>
-            <span class="post__mark" aria-hidden="true">in</span>
-          </div>
+        <article class="post" data-reveal>
+          <div class="post__top"><span>decembar 2025.</span><span>LinkedIn</span></div>
           <p class="post__text">This past Friday, I was honored to receive the Award for Best First-Year Student in Information Technologies for the 2024/2025 academic year at Univerzitet Metropolitan.</p>
-          <a href="https://lnkd.in/p/dRCZ7KUQ"
-             target="_blank" rel="noopener" class="post__link">
-            <span>Pročitaj objavu</span><i>↗</i>
-          </a>
+          <a href="https://lnkd.in/p/dRCZ7KUQ" target="_blank" rel="noopener" class="link">Pročitaj objavu</a>
         </article>
 
       </div>
+    </section>
 
-    </div>
-  </section>
+  </main>
 
   <!-- ================= KONTAKT =================
        PODESI EMAILJS: otvori home.js i popuni EMAILJS objekat na vrhu
@@ -645,53 +491,20 @@ I built a full-stack local event discovery platform for my hometown Niš, "NisEv
          {{from_name}}  {{from_email}}  {{phone}}  {{inquiry_type}}  {{message}}
   -->
   <section class="contact" id="kontakt">
+    <div class="sec__label"><span>Kontakt</span><span>Odgovaramo najčešće isti dan</span></div>
 
-    <h2 class="contact__title" data-reveal="mask">HAJDE DA NAPRAVIMO<br>NEŠTO ŠTO RADI.</h2>
+    <h2 class="contact__title" data-reveal>Hajde da napravimo <span>nešto što radi.</span></h2>
 
     <div class="contact__body">
 
-      <!-- levo: animirani signal + direktni podaci -->
-      <div class="contact__side">
-
-        <div class="signal" id="signal">
-          <div class="signal__cross" aria-hidden="true"></div>
-
-          <div class="signal__track" aria-hidden="true"></div>
-
-          <div class="signal__orbit" id="signalOrbit" aria-hidden="true">
-            <i></i><i></i><i></i><i></i><i></i><i></i>
-          </div>
-
-          <span class="signal__core" aria-hidden="true"></span>
-
-          <div class="signal__stream" aria-hidden="true">
-            <i></i><i></i><i></i>
-          </div>
-
-          <div class="signal__meta">
-            <span class="signal__k">status</span>
-            <span class="signal__v" id="signalValue">čekam unos</span>
-          </div>
-        </div>
-
-        <ul class="contact__direct" data-reveal>
-          <li>
-            <span class="contact__k">email</span>
-            <a href="mailto:kontakt@dk3development.com">kontakt@dk3development.com</a>
-          </li>
-          <li>
-            <span class="contact__k">lokacija</span>
-            <span>Niš, Srbija — radim i udaljeno</span>
-          </li>
-          <li>
-            <span class="contact__k">odgovor</span>
-            <span>najčešće isti dan</span>
-          </li>
+      <div class="contact__side" data-reveal>
+        <a class="contact__mail" href="mailto:kontakt@dk3development.com">kontakt@dk3development.com</a>
+        <ul class="contact__direct">
+          <li><span>Lokacija</span><span>Niš, Srbija — radimo i udaljeno</span></li>
+          <li><span>Odgovor</span><span>najčešće isti dan</span></li>
         </ul>
-
       </div>
 
-      <!-- desno: forma -->
       <div class="contact__form-col">
         <form class="form" id="contactForm" novalidate data-reveal>
 
@@ -699,14 +512,12 @@ I built a full-stack local event discovery platform for my hometown Niš, "NisEv
             <div class="field">
               <label for="f-name">Ime i prezime</label>
               <input type="text" id="f-name" name="from_name" autocomplete="name" required>
-              <span class="field__line"></span>
               <span class="field__err" data-err-for="f-name"></span>
             </div>
 
             <div class="field">
-              <label for="f-phone">Broj telefona</label>
+              <label for="f-phone">Broj telefona (nije obavezno)</label>
               <input type="tel" id="f-phone" name="phone" autocomplete="tel" inputmode="tel">
-              <span class="field__line"></span>
               <span class="field__err" data-err-for="f-phone"></span>
             </div>
           </div>
@@ -714,15 +525,14 @@ I built a full-stack local event discovery platform for my hometown Niš, "NisEv
           <div class="field">
             <label for="f-email">Email</label>
             <input type="email" id="f-email" name="from_email" autocomplete="email" required>
-            <span class="field__line"></span>
             <span class="field__err" data-err-for="f-email"></span>
           </div>
 
           <fieldset class="choice">
             <legend>Razlog javljanja</legend>
             <div class="choice__opts">
-              <input type="radio" id="t-upit" name="inquiry_type" value="Upitnik" checked>
-              <label for="t-upit">Upitnik</label>
+              <input type="radio" id="t-upit" name="inquiry_type" value="Upit" checked>
+              <label for="t-upit">Upit</label>
 
               <input type="radio" id="t-saradnja" name="inquiry_type" value="Saradnja">
               <label for="t-saradnja">Saradnja</label>
@@ -734,21 +544,18 @@ I built a full-stack local event discovery platform for my hometown Niš, "NisEv
 
           <div class="field">
             <label for="f-msg">Poruka</label>
-            <textarea id="f-msg" name="message" rows="5" required></textarea>
-            <span class="field__line"></span>
+            <textarea id="f-msg" name="message" rows="4" required></textarea>
             <span class="field__err" data-err-for="f-msg"></span>
           </div>
 
           <!-- zamka za botove: ljudi ovo polje ne vide pa ostaje prazno -->
           <div class="form__trap" aria-hidden="true">
-            <label for="f-site">Ne popunjavaj ovo polje</label>
+            <label for="f-site">Ne popunjavajte ovo polje</label>
             <input type="text" id="f-site" name="website" tabindex="-1" autocomplete="off">
           </div>
 
           <div class="form__foot">
-            <button type="submit" class="btn btn--primary btn--lg" id="formSubmit">
-              <span>Pošalji poruku</span><i>▸</i>
-            </button>
+            <button type="submit" class="btn" id="formSubmit"><span>Pošaljite poruku</span></button>
             <p class="form__status" id="formStatus" role="status" aria-live="polite"></p>
           </div>
 
@@ -756,10 +563,9 @@ I built a full-stack local event discovery platform for my hometown Niš, "NisEv
 
         <!-- prikazuje se kad poruka prođe -->
         <div class="form__done" id="formDone" hidden>
-          <span class="form__done-mark" aria-hidden="true">✓</span>
           <h3>Poruka je poslata.</h3>
-          <p>Javljam se na email koji si ostavio, najčešće isti dan.</p>
-          <button type="button" class="btn btn--quiet" id="formReset">Pošalji još jednu</button>
+          <p>Javljamo se na email koji ste ostavili, najčešće isti dan.</p>
+          <button type="button" class="btn btn--quiet" id="formReset"><span>Pošaljite još jednu</span></button>
         </div>
       </div>
 
@@ -769,10 +575,11 @@ I built a full-stack local event discovery platform for my hometown Niš, "NisEv
   <!-- ================= FOOTER ================= -->
   <footer class="footer">
     <div class="footer__meta">
-      <span>DK3 DEVELOPMENT © 2023–2026</span>
-      <span>NIŠ, SRBIJA</span>
+      <span>DK3 Development © 2023–2026</span>
+      <span>Niš, Srbija</span>
       <div class="footer__social">
-        <a href="#">GITHUB</a><a href="#">LINKEDIN</a><a href="#">INSTAGRAM</a>
+        <a href="https://github.com/dusankoc1c" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/dusan-kocic-4a0812342/" target="_blank" rel="noopener">LinkedIn</a>
       </div>
     </div>
   </footer>

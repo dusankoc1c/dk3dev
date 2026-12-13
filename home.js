@@ -79,323 +79,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   })();
 
-
-  /* ================================================================
-     HERO — naslov po slovima
-     Ista logika kao kocka u intro sekciji: računa se udaljenost
-     kursora od svakog slova i po tome se postavlja `--v` (0..1),
-     a CSS iz te vrednosti izvodi pomeraj i hromatski razmak.
-     ================================================================ */
-  (function initHero() {
-    var reduceMotionHero = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    var heroEl = document.querySelector('.hero');
-    var bootBox = document.getElementById('bootBox');
-    var heroTitle = document.getElementById('heroTitle');
-    var lines = bootBox ? Array.prototype.slice.call(bootBox.querySelectorAll('.line')) : [];
-
-    /* --- razbij tekst na slova, svako u svoj <span class="ltr"> --- */
-    function splitLetters(el) {
-      if (!el) return [];
-      var text = el.textContent;
-      el.textContent = '';
-      var out = [];
-      for (var i = 0; i < text.length; i++) {
-        var s = document.createElement('span');
-        s.className = 'ltr';
-        s.textContent = text[i];
-        s.setAttribute('data-final', text[i]);
-        el.appendChild(s);
-        out.push(s);
-      }
-      return out;
-    }
-
-    var splitTargets = Array.prototype.slice.call(document.querySelectorAll('[data-split]'));
-    var letters = [];
-    splitTargets.forEach(function (t) {
-      letters = letters.concat(splitLetters(t));
-    });
-
-    /* --- scramble: sada radi nad slovima, ne nad celim tekstom --- */
-    function scrambleGroup(group, duration) {
-      var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*';
-      var revealAt = group.map(function (_, i) {
-        return Math.random() * 0.5 + (i / group.length) * 0.6;
-      });
-      var maxT = Math.max.apply(null, revealAt.concat([0.001]));
-      var start = null;
-
-      function frame(ts) {
-        if (!start) start = ts;
-        var p = (ts - start) / duration;
-        group.forEach(function (el, i) {
-          var fin = el.getAttribute('data-final');
-          if (fin === ' ') { el.textContent = ' '; return; }
-          el.textContent = (p >= revealAt[i] / maxT)
-            ? fin
-            : chars[Math.floor(Math.random() * chars.length)];
-        });
-        if (p < 1) {
-          requestAnimationFrame(frame);
-        } else {
-          group.forEach(function (el) { el.textContent = el.getAttribute('data-final'); });
-        }
-      }
-      requestAnimationFrame(frame);
-    }
-
-    function finishBoot() {
-      if (heroEl) heroEl.classList.add('is-booted');
-      if (reduceMotionHero) return;
-
-      var g1 = splitTargets[0] ? Array.prototype.slice.call(splitTargets[0].querySelectorAll('.ltr')) : [];
-      var g2 = splitTargets[1] ? Array.prototype.slice.call(splitTargets[1].querySelectorAll('.ltr')) : [];
-      if (g1.length) scrambleGroup(g1, 620);
-      if (g2.length) setTimeout(function () { scrambleGroup(g2, 820); }, 140);
-
-      setTimeout(cacheRects, 1100);
-    }
-
-    if (reduceMotionHero || !bootBox) {
-      finishBoot();
-    } else {
-      var i = 0;
-      (function showNext() {
-        if (i >= lines.length) { setTimeout(finishBoot, 320); return; }
-        lines[i].style.opacity = '1';
-        i++;
-        setTimeout(showNext, 240);
-      })();
-    }
-
-    /* ================================================================
-       Blizina kursora — isti princip kao mreža u kocki.
-       Pozicije slova se KEŠIRAJU (getBoundingClientRect po slovu na
-       svaki mousemove bi non-stop terao browser da preračunava layout).
-       ================================================================ */
-    var rects = [];
-    function cacheRects() {
-      rects = letters.map(function (el) {
-        var r = el.getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      });
-    }
-
-    var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-
-    if (heroTitle && !reduceMotionHero) {
-      cacheRects();
-
-      var cacheQueued = false;
-      function queueCache() {
-        if (cacheQueued) return;
-        cacheQueued = true;
-        requestAnimationFrame(function () { cacheQueued = false; cacheRects(); });
-      }
-      window.addEventListener('resize', queueCache);
-      window.addEventListener('scroll', queueCache, { passive: true });
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(cacheRects);
-      }
-
-      var moveQueued = false;
-      /* domet dejstva u pikselima — skalira se sa veličinom naslova */
-      function radius() {
-        return Math.max(120, heroTitle.getBoundingClientRect().height * 0.9);
-      }
-
-      heroEl.addEventListener('mousemove', function (e) {
-        if (!finePointer.matches || moveQueued) return;
-        moveQueued = true;
-        var mx = e.clientX, my = e.clientY;
-        requestAnimationFrame(function () {
-          moveQueued = false;
-          var R = radius();
-          for (var k = 0; k < letters.length; k++) {
-            var r = rects[k];
-            if (!r) continue;
-            var d = Math.sqrt(Math.pow(r.x - mx, 2) + Math.pow(r.y - my, 2));
-            var v = Math.max(0, 1 - d / R);
-            /* blaga kriva: efekat je jak samo sasvim blizu */
-            v = v * v;
-            letters[k].style.setProperty('--v', v.toFixed(3));
-          }
-        });
-      });
-
-      heroEl.addEventListener('mouseleave', function () {
-        letters.forEach(function (el) { el.style.setProperty('--v', '0'); });
-      });
-
-      /* da li je kursor trenutno u hero sekciji */
-      var pointerInside = false;
-      heroEl.addEventListener('mouseenter', function () { pointerInside = true; });
-      heroEl.addEventListener('mouseleave', function () { pointerInside = false; });
-
-      /* povremeno jedno nasumično slovo zatreperi samo od sebe —
-         da naslov ne bude potpuno mrtav dok se miš ne pomeri.
-         Preskače se dok je kursor unutra, da se ne bije sa hoverom. */
-      (function idleFlicker() {
-        setTimeout(function () {
-          if (letters.length && !pointerInside) {
-            var el = letters[Math.floor(Math.random() * letters.length)];
-            el.style.setProperty('--v', '.75');
-            setTimeout(function () { el.style.setProperty('--v', '0'); }, 160);
-          }
-          idleFlicker();
-        }, 2600 + Math.random() * 3600);
-      })();
-    }
-  })();
-
-  /* ================================================================
-     POLJE TERMINA U HEROU
-     Reči su tačke na sferi. Sfera se polako okreće oko Y ose, a mi
-     računamo perspektivnu projekciju: ono što je "napred" je veće i
-     svetlije, ono "pozadi" sitnije i tamnije. Tekst se NE rotira —
-     rotira se raspored, pa reči ostaju čitljive.
-     ================================================================ */
-  (function initHeroField() {
-    var field = document.getElementById('heroField');
-    if (!field) return;
-
-    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    /* is-key = termin koji sme da bude istaknut */
-    var WORDS = [
-      { t: 'nisevents.com', key: true },
-      { t: 'full stack', key: true },
-      { t: 'SEO', key: true },
-      { t: 'frontend', key: true },
-      { t: 'backend', key: true },
-      { t: 'dk3development.com', key: true },
-      { t: 'Spring Boot' }, { t: 'React' }, { t: 'ASP.NET' },
-      { t: 'JavaFX' }, { t: 'PostgreSQL' }, { t: 'REST API' },
-      { t: 'Supabase' }, { t: 'MySQL' }, { t: 'Java' },
-      { t: 'C#' }, { t: 'JavaScript' }, { t: 'Docker' },
-      { t: 'admin panel' }, { t: 'responsive' }, { t: 'UI / UX' },
-      { t: 'landing page' }, { t: 'hosting' }, { t: 'Git' },
-      { t: 'optimizacija' }, { t: 'konverzije' }, { t: 'baza podataka' },
-      { t: 'deployment' }, { t: 'web aplikacije' }, { t: 'desktop' },
-      { t: 'analitika' }, { t: 'brzina učitavanja' }
-    ];
-
-    var items = [];
-
-    /* Fibonačijeva spirala — ravnomeran raspored po sferi, bez
-       nagomilavanja oko polova koje daje naivni random. */
-    var N = WORDS.length;
-    var golden = Math.PI * (3 - Math.sqrt(5));
-
-    for (var i = 0; i < N; i++) {
-      var el = document.createElement('span');
-      el.textContent = WORDS[i].t;
-      if (WORDS[i].key) el.className = 'is-key';
-      field.appendChild(el);
-
-      var y = 1 - (i / (N - 1)) * 2;          /* -1 .. 1 */
-      var radiusAtY = Math.sqrt(1 - y * y);
-      var theta = golden * i;
-
-      items.push({
-        el: el,
-        y: y,
-        r: radiusAtY,
-        theta: theta,
-        key: !!WORDS[i].key
-      });
-    }
-
-    var angle = 0;
-    var speed = 0.00022;      /* radijana po milisekundi — jedan krug ~8 min */
-    var pointerBias = 0;      /* kursor blago ubrzava/usporava okretanje */
-    var running = true;
-    var last = null;
-
-    function layout(ts) {
-      if (!running) { last = ts; requestAnimationFrame(layout); return; }
-      if (last === null) last = ts;
-      var dt = Math.min(ts - last, 64);   /* kap na 64ms da tab-switch ne skoči */
-      last = ts;
-
-      if (!reduced) angle += dt * speed * (1 + pointerBias);
-
-      var box = field.getBoundingClientRect();
-      var R = box.width * 0.42;
-      var cx = box.width / 2;
-      var cy = box.height / 2;
-      var persp = R * 2.6;
-      /* z ide od -R (napred) do +R (pozadi), pa skala ide od 1 do minScale */
-      var minScale = persp / (persp + 2 * R);
-      var scaleSpan = 1 - minScale;
-
-      for (var i = 0; i < items.length; i++) {
-        var it = items[i];
-        var a = it.theta + angle;
-
-        var x3 = it.r * Math.cos(a) * R;
-        var z3 = it.r * Math.sin(a) * R;
-        var y3 = it.y * R;
-
-        /* perspektiva: bliže = veće */
-        var scale = persp / (persp + z3 + R);
-        var x = cx + x3 * scale;
-        var y = cy + y3 * scale * 0.92;
-
-        /* dubina 0..1 (1 = najbliže posmatraču) */
-        var depth = scaleSpan > 0 ? (scale - minScale) / scaleSpan : 1;
-        if (depth < 0) depth = 0;
-        if (depth > 1) depth = 1;
-
-        var op = 0.10 + depth * (it.key ? 0.85 : 0.55);
-
-        it.el.style.transform =
-          'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) ' +
-          'translate(-50%,-50%) scale(' + (0.72 + depth * 0.5).toFixed(3) + ')';
-        it.el.style.opacity = op.toFixed(3);
-      }
-
-      requestAnimationFrame(layout);
-    }
-    requestAnimationFrame(layout);
-
-    /* pauza kad hero nije u kadru — nema smisla trošiti bateriju */
-    var heroSection = document.querySelector('.hero');
-    if (heroSection && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) { running = e.isIntersecting; });
-      }, { threshold: 0.02 }).observe(heroSection);
-    }
-
-    /* kursor menja brzinu okretanja: levo usporava, desno ubrzava */
-    if (heroSection && !reduced) {
-      heroSection.addEventListener('mousemove', function (e) {
-        var r = heroSection.getBoundingClientRect();
-        if (!r.width) return;
-        pointerBias = ((e.clientX - r.left) / r.width - 0.5) * 2.4;
-      });
-      heroSection.addEventListener('mouseleave', function () { pointerBias = 0; });
-    }
-  })();
-
-  /* ---------- live clock ---------- */
-  var clockEl = document.getElementById('clock');
-  function tick() {
-    if (!clockEl) return;
-    var d = new Date();
-    clockEl.textContent =
-      String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-  }
-  tick();
-  setInterval(tick, 15000);
-
-  /* ================================================================
-     KOCKA — mreža koja reaguje na kursor
-     Ćelije blizu kursora se pale, udaljene tamne. Dok se prelazi
-     mišem gasi se nasumično treperenje (CSS klasa is-interacting),
-     da bi se video trag kroz mrežu.
-     ================================================================ */
   /* ================================================================
      ZAJEDNIČKA TEKSTURA (intro + sekcija sa monitorom)
 
@@ -585,95 +268,6 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ================================================================
-     RAZBACANE KOCKICE (sekcija "O meni")
-     Tačke se uzorkuju UNIFORMNO po trouglu — vrh na polovini visine uz
-     levu ivicu, osnovica je desna ivica. Zbog nasumičnog rasporeda
-     ivica se rasipa umesto da bude oštra linija kao kod clip-path-a.
-     ================================================================ */
-  try {
-    var scatter = document.getElementById('aboutScatter');
-    var aboutSection = document.querySelector('.about');
-
-    if (scatter && aboutSection) {
-      var COUNT = 240;
-      var pieces = [];
-
-      /* Temena u normalizovanim koordinatama (0..1):
-         A = vrh (levo, na pola visine), B = gore desno, C = dole desno */
-      var A = { x: 0.02, y: 0.5 };
-      var B = { x: 1.0, y: 0.0 };
-      var C = { x: 1.0, y: 1.0 };
-
-      var frag = document.createDocumentFragment();
-
-      for (var i = 0; i < COUNT; i++) {
-        /* uniformno uzorkovanje trougla: ako r1+r2 > 1, presavij nazad —
-           bez toga se tačke gomilaju uz jednu stranicu */
-        var r1 = Math.random(), r2 = Math.random();
-        if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
-
-        var x = A.x + r1 * (B.x - A.x) + r2 * (C.x - A.x);
-        var y = A.y + r1 * (B.y - A.y) + r2 * (C.y - A.y);
-
-        var size = 4 + Math.random() * Math.random() * 14;   /* više sitnih nego krupnih */
-
-        var el = document.createElement('span');
-        el.style.left = (x * 100).toFixed(2) + '%';
-        el.style.top = (y * 100).toFixed(2) + '%';
-        el.style.width = size.toFixed(1) + 'px';
-        el.style.height = size.toFixed(1) + 'px';
-        el.style.opacity = (0.05 + Math.random() * 0.14).toFixed(3);
-        el.__base = el.style.opacity;
-        if (Math.random() < 0.12) el.className = 'is-accent';
-
-        frag.appendChild(el);
-        pieces.push({ el: el, y: y });
-      }
-
-      scatter.appendChild(frag);
-
-      if (!reduceMotion) {
-        var scatterQueued = false;
-
-        var updateScatter = function () {
-          var rect = aboutSection.getBoundingClientRect();
-          var vh = window.innerHeight || document.documentElement.clientHeight;
-          var total = rect.height + vh;
-          var p = (vh - rect.top) / total;
-          if (p < 0) p = 0;
-          if (p > 1) p = 1;
-
-          if (rect.top > vh || rect.bottom < 0) return;
-
-          for (var i = 0; i < pieces.length; i++) {
-            var pc = pieces[i];
-            var d = Math.abs(pc.y - p);
-            var v = Math.max(0, 1 - d / 0.18);
-            if (v > 0.05) {
-              pc.el.style.opacity = (0.05 + v * 0.75).toFixed(3);
-              pc.el.style.transform = v > 0.6 ? 'scale(1.35)' : 'scale(1)';
-            } else if (pc.el.style.transform) {
-              pc.el.style.opacity = pc.el.__base;
-              pc.el.style.transform = '';
-            }
-          }
-        };
-
-        window.addEventListener('scroll', function () {
-          if (scatterQueued) return;
-          scatterQueued = true;
-          requestAnimationFrame(function () { scatterQueued = false; updateScatter(); });
-        }, { passive: true });
-
-        window.addEventListener('resize', updateScatter);
-        updateScatter();
-      }
-    }
-  } catch (err) {
-    if (window.console) console.error('[dk3] o-meni kockice:', err);
-  }
-
-  /* ================================================================
      UVEĆAN PRIKAZ SLIKE
      Klik na ekran monitora ili telefona otvara sliku preko cele
      stranice. Overlay se pravi jednom i ponovo koristi — ne pravi se
@@ -687,7 +281,7 @@ document.addEventListener('DOMContentLoaded', function () {
       box.className = 'lightbox';
       box.setAttribute('aria-hidden', 'true');
       box.innerHTML =
-        '<button class="lightbox__close" type="button" aria-label="Zatvori">✕</button>' +
+        '<button class="lightbox__close" type="button" aria-label="Zatvori">Zatvori</button>' +
         '<img class="lightbox__img" alt="">' +
         '<div class="lightbox__caption"></div>';
       document.body.appendChild(box);
@@ -819,122 +413,83 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ================================================================
-     KARTICE OBJAVA — nagib prema kursoru
-     Reakcija je vezana za pointer i ide odmah, bez čekanja na kraj
-     pokreta. Pozicija kursora se prevodi u -1..1 i CSS iz toga računa
-     ugao, pa se kartica naginje ka prstu/mišu.
+     TOPBAR — sklanja se pri skrolu naniže, vraća pri skrolu naviše
      ================================================================ */
-  try {
-    var deck = document.getElementById('postsDeck');
-    var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  (function initTopbar() {
+    var bar = document.querySelector('.topbar');
+    if (!bar) return;
+    var lastY = window.pageYOffset;
+    var queued = false;
 
-    if (deck && !reduceMotion) {
-      var cards = Array.prototype.slice.call(deck.querySelectorAll('.post'));
-
-      cards.forEach(function (card) {
-        var queued = false;
-
-        card.addEventListener('mousemove', function (e) {
-          if (!finePointer.matches || queued) return;
-          queued = true;
-          requestAnimationFrame(function () {
-            queued = false;
-            var r = card.getBoundingClientRect();
-            if (!r.width || !r.height) return;
-            card.style.setProperty('--mx', (((e.clientX - r.left) / r.width - .5) * 2).toFixed(3));
-            card.style.setProperty('--my', (((e.clientY - r.top) / r.height - .5) * 2).toFixed(3));
-          });
-        });
-
-        card.addEventListener('mouseleave', function () {
-          card.style.setProperty('--mx', '0');
-          card.style.setProperty('--my', '0');
-        });
-      });
+    function update() {
+      queued = false;
+      var y = window.pageYOffset;
+      var dy = y - lastY;
+      if (Math.abs(dy) < 6) return;
+      bar.classList.toggle('is-away', dy > 0 && y > 160);
+      lastY = y;
     }
-  } catch (err) {
-    if (window.console) console.error('[dk3] objave:', err);
-  }
+
+    window.addEventListener('scroll', function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    }, { passive: true });
+  })();
+
 
   /* ================================================================
-     POZADINA SEKCIJE SA OBJAVAMA
-     Kockice se razbacuju po celoj sekciji (za razliku od portreta, gde
-     su ograničene na trougao) i pale se u pojasu oko trenutne pozicije
-     skrola — isti princip kao u sekciji "O meni".
+     PROJEKTI — slaganje kartica
+     Kartice su `position: sticky` (CSS). Ovde se samo računa koliko je
+     svaka prekrivena sledećom i upisuje u `--shrink` (0..1): kartica se
+     blago smanji i potamni dok je preko nje ulazi naredna.
      ================================================================ */
-  try {
-    var postsSection = document.querySelector('.posts');
+  (function initCardStack() {
+    var list = document.getElementById('projectStack');
+    if (!list || reduceMotion) return;
 
-    if (postsSection && !postsSection.querySelector('.posts__scatter')) {
-      var pWrap = document.createElement('div');
-      pWrap.className = 'posts__scatter';
-      pWrap.setAttribute('aria-hidden', 'true');
+    var cards = Array.prototype.slice.call(list.querySelectorAll('.pcard'));
+    if (cards.length < 2) return;
 
-      var P_COUNT = 200;
-      var pPieces = [];
-      var pFrag = document.createDocumentFragment();
+    var stackable = window.matchMedia('(min-width: 1001px) and (min-height: 641px)');
+    var queued = false;
 
-      for (var pi = 0; pi < P_COUNT; pi++) {
-        var py = Math.random();
+    function update() {
+      queued = false;
 
-        /* kvadrat slučajnog broja gura raspodelu ka sitnijim kockicama */
-        var psize = 3 + Math.random() * Math.random() * 13;
-
-        var pel = document.createElement('span');
-        pel.style.left = (Math.random() * 100).toFixed(2) + '%';
-        pel.style.top = (py * 100).toFixed(2) + '%';
-        pel.style.width = psize.toFixed(1) + 'px';
-        pel.style.height = psize.toFixed(1) + 'px';
-        pel.style.opacity = (0.04 + Math.random() * 0.1).toFixed(3);
-        pel.__base = pel.style.opacity;
-        if (Math.random() < 0.1) pel.className = 'is-accent';
-
-        pFrag.appendChild(pel);
-        pPieces.push({ el: pel, y: py });
+      if (!stackable.matches) {
+        cards.forEach(function (c) { c.style.removeProperty('--shrink'); });
+        return;
       }
 
-      pWrap.appendChild(pFrag);
-      postsSection.insertBefore(pWrap, postsSection.firstChild);
+      for (var i = 0; i < cards.length - 1; i++) {
+        var r = cards[i].getBoundingClientRect();
+        var next = cards[i + 1].getBoundingClientRect();
+        var stuckTop = parseFloat(getComputedStyle(cards[i]).top) || 0;
 
-      if (!reduceMotion) {
-        var pQueued = false;
+        /* dok je kartica još ispod svoje lepljive pozicije, nema šta da se računa */
+        if (r.top > stuckTop + 2) {
+          cards[i].style.setProperty('--shrink', '0');
+          continue;
+        }
 
-        var updatePosts = function () {
-          var rect = postsSection.getBoundingClientRect();
-          var vh = window.innerHeight || document.documentElement.clientHeight;
-          if (rect.top > vh || rect.bottom < 0) return;
-
-          var prog = (vh - rect.top) / (rect.height + vh);
-          if (prog < 0) prog = 0;
-          if (prog > 1) prog = 1;
-
-          for (var i = 0; i < pPieces.length; i++) {
-            var pc = pPieces[i];
-            var d = Math.abs(pc.y - prog);
-            var v = Math.max(0, 1 - d / 0.2);
-            if (v > 0.05) {
-              pc.el.style.opacity = (0.04 + v * 0.62).toFixed(3);
-              pc.el.style.transform = v > 0.6 ? 'scale(1.3)' : 'scale(1)';
-            } else if (pc.el.style.transform) {
-              pc.el.style.opacity = pc.el.__base;
-              pc.el.style.transform = '';
-            }
-          }
-        };
-
-        window.addEventListener('scroll', function () {
-          if (pQueued) return;
-          pQueued = true;
-          requestAnimationFrame(function () { pQueued = false; updatePosts(); });
-        }, { passive: true });
-
-        window.addEventListener('resize', updatePosts);
-        updatePosts();
+        var p = 1 - (next.top - stuckTop) / r.height;
+        if (p < 0) p = 0;
+        if (p > 1) p = 1;
+        cards[i].style.setProperty('--shrink', p.toFixed(3));
       }
     }
-  } catch (err) {
-    if (window.console) console.error('[dk3] pozadina objava:', err);
-  }
+
+    function schedule() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    }
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
+  })();
 
   /* ================================================================
      KONTAKT FORMA (EmailJS)
@@ -1000,86 +555,28 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (!nameEl.value.trim() || nameEl.value.trim().length < 2) {
-          fail(nameEl, 'Upiši ime i prezime.');
+          fail(nameEl, 'Unesite ime i prezime.');
         } else setErr(nameEl, '');
 
         /* namerno labava provera: dovoljno da uhvati očiglednu grešku,
            a da ne odbija ispravne adrese neuobičajenog oblika */
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mailEl.value.trim())) {
-          fail(mailEl, 'Proveri email adresu.');
+          fail(mailEl, 'Proverite email adresu.');
         } else setErr(mailEl, '');
 
         /* telefon nije obavezan, ali ako je upisan mora da liči na broj */
         var tel = telEl.value.trim();
         if (tel && !/^[+\d][\d\s\-()/]{5,}$/.test(tel)) {
-          fail(telEl, 'Proveri broj telefona.');
+          fail(telEl, 'Proverite broj telefona.');
         } else setErr(telEl, '');
 
         if (msgEl.value.trim().length < 10) {
-          fail(msgEl, 'Napiši bar rečenicu-dve o tome šta ti treba.');
+          fail(msgEl, 'Napišite bar rečenicu-dve o tome šta vam treba.');
         } else setErr(msgEl, '');
 
         if (firstBad) firstBad.focus();
         return ok;
       }
-
-      /* ---- signal levo prati popunjenost forme ----
-         `--fill` (0..1) pojačava prstenove, sjaj jezgra i brzinu tačaka,
-         pa grafika ima veze sa onim što korisnik radi. */
-      var signalEl = document.getElementById('signal');
-      var signalVal = document.getElementById('signalValue');
-      var orbitEl = document.getElementById('signalOrbit');
-
-      /* ---- kuglice se okrenu za jedan korak pri svakom prelasku u
-         novo polje. Ugao se SABIRA, pa okretanje uvek ide u smeru
-         kazaljke — i kad se korisnik vraća unazad kroz formu. ---- */
-      var turn = 0;
-      var lastField = null;
-
-      function stepOrbit(el) {
-        if (!orbitEl || el === lastField) return;
-        lastField = el;
-        turn += 60;
-        orbitEl.style.setProperty('--turn', turn + 'deg');
-      }
-
-      /* focusin hvata i tastaturu i klik, i pali se odmah — ne čeka se
-         napuštanje polja da bi se videla reakcija */
-      form.addEventListener('focusin', function (e) {
-        var t = e.target;
-        if (!t || t.id === 'f-site') return;
-        if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') stepOrbit(t);
-      });
-
-      function updateSignal() {
-        if (!signalEl) return;
-
-        var parts = [
-          nameEl.value.trim().length >= 2,
-          /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mailEl.value.trim()),
-          msgEl.value.trim().length >= 10
-        ];
-        var done = parts.filter(Boolean).length;
-        var fill = done / parts.length;
-
-        signalEl.style.setProperty('--fill', fill.toFixed(2));
-
-        if (signalVal) {
-          if (done === 0) signalVal.textContent = 'čekam unos';
-          else if (done < parts.length) signalVal.textContent = 'unos ' + done + '/' + parts.length;
-          else signalVal.textContent = 'spremno za slanje';
-        }
-      }
-
-      /* greška nestaje čim korisnik krene da ispravlja */
-      [nameEl, mailEl, telEl, msgEl].forEach(function (el) {
-        el.addEventListener('input', function () {
-          if (fieldOf(el) && fieldOf(el).classList.contains('has-err')) setErr(el, '');
-          updateSignal();
-        });
-      });
-
-      updateSignal();
 
       function say(msg, bad) {
         statusEl.textContent = msg;
@@ -1093,12 +590,12 @@ document.addEventListener('DOMContentLoaded', function () {
         if (trapEl && trapEl.value) { return; }
 
         if (!validate()) {
-          say('Popravi označena polja pa pokušaj ponovo.', true);
+          say('Ispravite označena polja pa pokušajte ponovo.', true);
           return;
         }
 
         if (!window.emailjs || !configured) {
-          say('Forma još nije povezana sa nalogom. Piši direktno na kontakt@dk3development.com.', true);
+          say('Forma još nije povezana sa nalogom. Pišite direktno na kontakt@dk3development.com.', true);
           if (window.console) {
             console.warn('[dk3] EmailJS nije podešen — popuni EMAILJS objekat u home.js');
           }
@@ -1108,7 +605,6 @@ document.addEventListener('DOMContentLoaded', function () {
         form.classList.add('is-sending');
         submitBtn.querySelector('span').textContent = 'Šaljem…';
         say('Šaljem poruku…');
-        if (signalVal) signalVal.textContent = 'slanje u toku';
 
         var checked = form.querySelector('input[name="inquiry_type"]:checked');
 
@@ -1116,19 +612,16 @@ document.addEventListener('DOMContentLoaded', function () {
           from_name: nameEl.value.trim(),
           from_email: mailEl.value.trim(),
           phone: telEl.value.trim() || '—',
-          inquiry_type: checked ? checked.value : 'Upitnik',
+          inquiry_type: checked ? checked.value : 'Upit',
           message: msgEl.value.trim()
         }).then(function () {
           form.hidden = true;
           if (doneEl) doneEl.hidden = false;
           say('');
-          if (signalEl) signalEl.classList.add('is-sent');
-          if (signalVal) signalVal.textContent = 'poslato';
         }).catch(function (err) {
           form.classList.remove('is-sending');
-          submitBtn.querySelector('span').textContent = 'Pošalji poruku';
-          say('Slanje nije uspelo. Pokušaj ponovo ili piši na kontakt@dk3development.com.', true);
-          if (signalVal) signalVal.textContent = 'greška pri slanju';
+          submitBtn.querySelector('span').textContent = 'Pošaljite poruku';
+          say('Slanje nije uspelo. Pokušajte ponovo ili pišite na kontakt@dk3development.com.', true);
           if (window.console) console.error('[dk3] EmailJS:', err);
         });
       });
@@ -1137,13 +630,10 @@ document.addEventListener('DOMContentLoaded', function () {
         resetBtn.addEventListener('click', function () {
           form.reset();
           form.classList.remove('is-sending');
-          submitBtn.querySelector('span').textContent = 'Pošalji poruku';
+          submitBtn.querySelector('span').textContent = 'Pošaljite poruku';
           form.hidden = false;
           if (doneEl) doneEl.hidden = true;
           say('');
-          if (signalEl) signalEl.classList.remove('is-sent');
-          lastField = null;
-          updateSignal();
           nameEl.focus();
         });
       }
@@ -1153,46 +643,28 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ================================================================
-     BROJKE (NišEvents case study) — odbrojavanje kad uđu u kadar.
-     Poslednjih par frejmova cifre "trepere" pre nego što se slegnu,
-     da ne izgleda kao obična linearna animacija.
+     BROJKE (NišEvents) — odbrojavanje kad uđu u kadar, mek ease-out.
      ================================================================ */
   (function initCounters() {
     var nums = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
     if (!nums.length) return;
 
-    function format(v) {
-      return Math.round(v).toLocaleString('sr-RS');
-    }
+    function format(v) { return Math.round(v).toLocaleString('sr-RS'); }
 
     function runCount(el) {
       var target = parseFloat(el.getAttribute('data-count')) || 0;
       var suffix = el.getAttribute('data-suffix') || '';
-      var duration = 1600;
+      var duration = 1800;
 
-      if (reduceMotion) {
-        el.textContent = format(target) + suffix;
-        return;
-      }
+      if (reduceMotion) { el.textContent = format(target) + suffix; return; }
 
       var start = null;
       function frame(ts) {
         if (!start) start = ts;
         var p = Math.min(1, (ts - start) / duration);
-        /* ease-out: brzo krene, mekano stane */
-        var eased = 1 - Math.pow(1 - p, 3);
-
-        if (p < 0.88) {
-          /* pre kraja ubaci malo šuma da cifre poskakuju */
-          var noise = (Math.random() - 0.5) * target * 0.04 * (1 - eased);
-          el.textContent = format(Math.max(0, target * eased + noise)) + suffix;
-          requestAnimationFrame(frame);
-        } else if (p < 1) {
-          el.textContent = format(target * eased) + suffix;
-          requestAnimationFrame(frame);
-        } else {
-          el.textContent = format(target) + suffix;
-        }
+        var eased = 1 - Math.pow(1 - p, 4);
+        el.textContent = format(target * eased) + suffix;
+        if (p < 1) requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
     }
