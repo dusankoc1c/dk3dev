@@ -206,7 +206,30 @@ body::before {
 /* pri skrolu naniže traka se sklanja, pri skrolu naviše vraća */
 .topbar.is-away { transform: translateY(-110%); }
 
-.topbar a { pointer-events: auto; text-decoration: none; }
+.topbar a,
+.topbar button { pointer-events: auto; }
+.topbar a { text-decoration: none; }
+
+.topbar__right { display: flex; align-items: center; gap: clamp(20px, 3vw, 44px); }
+
+/* prekidač jezika: SR / EN */
+.lang { display: flex; align-items: center; font-size: 13px; letter-spacing: .06em; }
+
+.lang button {
+    padding: 4px 2px;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    opacity: .45;
+    transition: opacity .3s ease;
+}
+
+.lang button + button::before { content: '/'; margin: 0 7px; opacity: .6; }
+.lang button[aria-pressed="true"] { opacity: 1; }
+.lang button:hover { opacity: 1; }
 
 .topbar__brand {
     font-weight: 500;
@@ -476,19 +499,77 @@ body::before {
     margin-bottom: clamp(30px, 4vw, 56px);
 }
 
-.spec { border-top: 1px solid var(--rule); margin-bottom: clamp(30px, 4vw, 48px); }
-
-.spec > div {
-    display: grid;
-    grid-template-columns: minmax(90px, .28fr) 1fr;
-    gap: 20px;
-    padding: 15px 0;
-    border-bottom: 1px solid var(--rule);
-    font-size: 15px;
+/* tehnologije: tamna kartica kao akcent unutar svetle sekcije */
+.tech {
+    position: relative;
+    margin-bottom: clamp(30px, 4vw, 48px);
+    padding: clamp(18px, 2.2vw, 30px);
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: calc(var(--radius) * .6);
+    overflow: hidden;
 }
 
-.spec dt { color: var(--ink-3); }
-.spec dd { letter-spacing: -.005em; }
+.tech::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--amber), rgba(255, 176, 32, 0) 70%);
+}
+
+.tech__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 14px;
+    margin-bottom: 6px;
+    font-size: 13.5px;
+    color: rgba(236, 232, 225, .45);
+    border-bottom: 1px solid rgba(236, 232, 225, .14);
+}
+
+.tech__head span:first-child { color: var(--paper); font-weight: 500; }
+
+.tech__list > div {
+    display: grid;
+    grid-template-columns: minmax(84px, .24fr) 1fr;
+    gap: 14px;
+    align-items: baseline;
+    padding: 15px 0;
+    border-bottom: 1px solid rgba(236, 232, 225, .1);
+}
+
+.tech__list > div:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.tech__list dt {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 14px;
+    color: rgba(236, 232, 225, .5);
+}
+
+.tech__list dt::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--amber);
+    flex: none;
+}
+
+.tech__list ul { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.tech__list li {
+    padding: 7px 14px;
+    border: 1px solid rgba(236, 232, 225, .22);
+    border-radius: 999px;
+    font-size: 14.5px;
+    letter-spacing: -.005em;
+    transition: background .35s ease, color .35s ease, border-color .35s ease;
+}
+
+.tech__list li:hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 
 .about__links { display: flex; flex-wrap: wrap; gap: 14px 34px; }
 
@@ -527,7 +608,10 @@ body::before {
    Prethodna se pri tome blago smanji i potamni (JS postavlja --shrink). */
 .projects__head { padding-bottom: clamp(36px, 5vw, 72px); }
 
-.projects__list { margin-top: 0; }
+.projects__list {
+    --stack-top: 78px;
+    --stack-step: 14px;
+}
 
 .pcard {
     --shrink: 0;
@@ -538,8 +622,7 @@ body::before {
     --rl: rgba(12, 12, 14, .18);
     --panel: var(--white);
 
-    position: sticky;
-    top: calc(78px + var(--n) * 14px);
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
     gap: clamp(24px, 4vw, 72px);
@@ -550,9 +633,31 @@ body::before {
     color: var(--fg);
     border-radius: var(--radius);
     transform-origin: 50% 0;
+}
+
+/* NAČIN 1 — slaganje: kartica se lepi i prekriva je sledeća (JS uključuje
+   ovu klasu samo kada kartica staje u visinu ekrana, na PC-u i telefonu) */
+.projects__list.is-stack .pcard {
+    position: sticky;
+    top: calc(var(--stack-top) + var(--n) * var(--stack-step));
     transform: scale(calc(1 - var(--shrink) * .055));
     filter: brightness(calc(1 - var(--shrink) * .12));
     will-change: transform;
+}
+
+/* NAČIN 2 — ako je kartica viša od ekrana (mali telefon, tablet),
+   svaka se otkriva pri ulasku u kadar: diže se, povećava i pojavljuje */
+.projects__list.is-flow .pcard {
+    opacity: 0;
+    translate: 0 56px;
+    scale: .95;
+    transition: opacity .9s ease, translate 1.1s var(--ease), scale 1.1s var(--ease);
+}
+
+.projects__list.is-flow .pcard.is-in {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
 }
 
 .pcard--dark {
@@ -990,12 +1095,8 @@ body::before {
     .post { min-height: 0; }
 
     .pcard {
-        position: relative;
-        top: 0;
         grid-template-columns: minmax(0, 1fr);
         min-height: 0;
-        transform: none !important;
-        filter: none !important;
     }
 
     .pcard__media { order: -1; }
@@ -1003,13 +1104,9 @@ body::before {
     .pcard__tags + .link { margin-top: 28px; }
 }
 
-/* niski ekrani: kartice se ne lepe, jer ne staju u visinu */
-@media (max-height: 640px) {
-    .pcard { position: relative; top: 0; transform: none !important; filter: none !important; }
-}
-
 @media (max-width: 760px) {
     .topbar__nav a:not(:last-child) { display: none; }
+    .topbar__right { gap: 18px; }
     .topbar { padding-top: 18px; }
 
     /* telefon: naslov na vrhu i krupniji (DK3 je dvostruko veći), ispod njega
@@ -1032,8 +1129,24 @@ body::before {
 
     .form__row { grid-template-columns: 1fr; }
     .case__stats { grid-template-columns: 1fr 1fr 1fr; }
-    .spec > div { grid-template-columns: 1fr; gap: 2px; }
+    .tech__list > div { grid-template-columns: 1fr; gap: 10px; }
     .contact__direct li { grid-template-columns: 1fr; gap: 2px; }
     .faq__a p { padding-right: 0; }
     .contact .btn { width: 100%; justify-content: space-between; }
+
+    /* kartice projekata na telefonu: zbijenije, da cela kartica staje u
+       ekran i da može da se slaže kao na PC-u */
+    .projects__list { --stack-top: 70px; --stack-step: 10px; }
+    .pcard { gap: 14px; padding: 14px; margin-bottom: 12px; border-radius: 26px; }
+    .pcard__media { padding: 8px; border-radius: 18px; }
+    .pcard__desk img { border-radius: 10px; }
+    .pcard__phone { width: 17%; bottom: -14px; right: 10px; }
+    .pcard__meta { font-size: 12.5px; padding-bottom: 10px; }
+    .pcard h3 { font-size: clamp(30px, 9.4vw, 42px); margin: 14px 0 10px; }
+    .pcard__text { font-size: 14.5px; line-height: 1.36; }
+    .pcard__result { font-size: 13px; margin-top: 8px; line-height: 1.4; }
+    .pcard__tags { margin-top: 12px; gap: 5px; }
+    .pcard__tags li { font-size: 11px; padding: 3px 9px; }
+    .pcard .link,
+    .pcard__tags + .link { margin-top: 16px; font-size: 14px; }
 }

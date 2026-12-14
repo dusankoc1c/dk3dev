@@ -1,5 +1,7 @@
 document.addEventListener('DOMContentLoaded', function () {
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* prevod dinamičkih poruka (lang.js); bez njega vraća ključ */
+  function t(key) { return window.dk3 ? window.dk3.t(key) : key; }
 
   /* ================================================================
      ULAZNE ANIMACIJE
@@ -281,7 +283,7 @@ document.addEventListener('DOMContentLoaded', function () {
       box.className = 'lightbox';
       box.setAttribute('aria-hidden', 'true');
       box.innerHTML =
-        '<button class="lightbox__close" type="button" aria-label="Zatvori">Zatvori</button>' +
+        '<button class="lightbox__close" type="button">' + t('lightbox.close') + '</button>' +
         '<img class="lightbox__img" alt="">' +
         '<div class="lightbox__caption"></div>';
       document.body.appendChild(box);
@@ -451,13 +453,29 @@ document.addEventListener('DOMContentLoaded', function () {
     var cards = Array.prototype.slice.call(list.querySelectorAll('.pcard'));
     if (cards.length < 2) return;
 
-    var stackable = window.matchMedia('(min-width: 1001px) and (min-height: 641px)');
     var queued = false;
+
+    /* Slaganje radi samo ako cela kartica staje u visinu ekrana (kad je
+       zalepljena, ne sme da joj bude odsečeno dno). Ako ne staje, svaka
+       kartica se otkriva pri ulasku u kadar. */
+    function chooseMode() {
+      var cs = getComputedStyle(list);
+      var top = parseFloat(cs.getPropertyValue('--stack-top')) || 78;
+      var step = parseFloat(cs.getPropertyValue('--stack-step')) || 14;
+      var tallest = 0;
+      cards.forEach(function (c) { tallest = Math.max(tallest, c.offsetHeight); });
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      var fits = top + (cards.length - 1) * step + tallest + 12 <= vh;
+
+      list.classList.toggle('is-stack', fits);
+      list.classList.toggle('is-flow', !fits);
+      return fits;
+    }
 
     function update() {
       queued = false;
 
-      if (!stackable.matches) {
+      if (!chooseMode()) {
         cards.forEach(function (c) { c.style.removeProperty('--shrink'); });
         return;
       }
@@ -486,8 +504,21 @@ document.addEventListener('DOMContentLoaded', function () {
       requestAnimationFrame(update);
     }
 
+    /* otkrivanje kartica u "flow" načinu */
+    if ('IntersectionObserver' in window) {
+      var cardIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('is-in'); cardIO.unobserve(e.target); }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+      cards.forEach(function (c) { cardIO.observe(c); });
+    } else {
+      cards.forEach(function (c) { c.classList.add('is-in'); });
+    }
+
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
+    window.addEventListener('load', schedule);
     update();
   })();
 
@@ -555,23 +586,23 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (!nameEl.value.trim() || nameEl.value.trim().length < 2) {
-          fail(nameEl, 'Unesite ime i prezime.');
+          fail(nameEl, t('err.name'));
         } else setErr(nameEl, '');
 
         /* namerno labava provera: dovoljno da uhvati očiglednu grešku,
            a da ne odbija ispravne adrese neuobičajenog oblika */
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mailEl.value.trim())) {
-          fail(mailEl, 'Proverite email adresu.');
+          fail(mailEl, t('err.email'));
         } else setErr(mailEl, '');
 
         /* telefon nije obavezan, ali ako je upisan mora da liči na broj */
         var tel = telEl.value.trim();
         if (tel && !/^[+\d][\d\s\-()/]{5,}$/.test(tel)) {
-          fail(telEl, 'Proverite broj telefona.');
+          fail(telEl, t('err.phone'));
         } else setErr(telEl, '');
 
         if (msgEl.value.trim().length < 10) {
-          fail(msgEl, 'Napišite bar rečenicu-dve o tome šta vam treba.');
+          fail(msgEl, t('err.msg'));
         } else setErr(msgEl, '');
 
         if (firstBad) firstBad.focus();
@@ -590,12 +621,12 @@ document.addEventListener('DOMContentLoaded', function () {
         if (trapEl && trapEl.value) { return; }
 
         if (!validate()) {
-          say('Ispravite označena polja pa pokušajte ponovo.', true);
+          say(t('status.fix'), true);
           return;
         }
 
         if (!window.emailjs || !configured) {
-          say('Forma još nije povezana sa nalogom. Pišite direktno na kontakt@dk3development.com.', true);
+          say(t('status.notConnected'), true);
           if (window.console) {
             console.warn('[dk3] EmailJS nije podešen — popuni EMAILJS objekat u home.js');
           }
@@ -603,8 +634,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         form.classList.add('is-sending');
-        submitBtn.querySelector('span').textContent = 'Šaljem…';
-        say('Šaljem poruku…');
+        submitBtn.querySelector('span').textContent = t('form.sending');
+        say(t('form.sendingStatus'));
 
         var checked = form.querySelector('input[name="inquiry_type"]:checked');
 
@@ -620,8 +651,8 @@ document.addEventListener('DOMContentLoaded', function () {
           say('');
         }).catch(function (err) {
           form.classList.remove('is-sending');
-          submitBtn.querySelector('span').textContent = 'Pošaljite poruku';
-          say('Slanje nije uspelo. Pokušajte ponovo ili pišite na kontakt@dk3development.com.', true);
+          submitBtn.querySelector('span').textContent = t('form.send');
+          say(t('status.failed'), true);
           if (window.console) console.error('[dk3] EmailJS:', err);
         });
       });
@@ -630,7 +661,7 @@ document.addEventListener('DOMContentLoaded', function () {
         resetBtn.addEventListener('click', function () {
           form.reset();
           form.classList.remove('is-sending');
-          submitBtn.querySelector('span').textContent = 'Pošaljite poruku';
+          submitBtn.querySelector('span').textContent = t('form.send');
           form.hidden = false;
           if (doneEl) doneEl.hidden = true;
           say('');
@@ -649,14 +680,17 @@ document.addEventListener('DOMContentLoaded', function () {
     var nums = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
     if (!nums.length) return;
 
-    function format(v) { return Math.round(v).toLocaleString('sr-RS'); }
+    function format(v) {
+      var loc = window.dk3 && window.dk3.lang() === 'en' ? 'en-US' : 'sr-RS';
+      return Math.round(v).toLocaleString(loc);
+    }
 
     function runCount(el) {
       var target = parseFloat(el.getAttribute('data-count')) || 0;
       var suffix = el.getAttribute('data-suffix') || '';
       var duration = 1800;
 
-      if (reduceMotion) { el.textContent = format(target) + suffix; return; }
+      if (reduceMotion) { el.textContent = format(target) + suffix; el.__done = true; return; }
 
       var start = null;
       function frame(ts) {
@@ -665,6 +699,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var eased = 1 - Math.pow(1 - p, 4);
         el.textContent = format(target * eased) + suffix;
         if (p < 1) requestAnimationFrame(frame);
+        else el.__done = true;
       }
       requestAnimationFrame(frame);
     }
@@ -757,4 +792,30 @@ document.addEventListener('DOMContentLoaded', function () {
 
     setActive(currentIndexFromScroll(), false);
   })();
+
+  /* ================================================================
+     PROMENA JEZIKA — ono što lang.js ne može samo da prevede
+     ================================================================ */
+  document.addEventListener('dk3:lang', function () {
+    var closeBtn = document.querySelector('.lightbox__close');
+    if (closeBtn) closeBtn.textContent = t('lightbox.close');
+
+    /* poruke o greškama bi ostale na starom jeziku — brišu se */
+    Array.prototype.forEach.call(document.querySelectorAll('.field.has-err'), function (f) {
+      f.classList.remove('has-err');
+      var out = f.querySelector('.field__err');
+      if (out) out.textContent = '';
+    });
+    var st = document.getElementById('formStatus');
+    if (st) { st.textContent = ''; st.classList.remove('is-bad'); }
+
+    /* brojke se ponovo formatiraju (90.000 / 90,000) */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-count]'), function (el) {
+      if (!el.__done) return;
+      var target = parseFloat(el.getAttribute('data-count')) || 0;
+      var loc = window.dk3 && window.dk3.lang() === 'en' ? 'en-US' : 'sr-RS';
+      el.textContent = Math.round(target).toLocaleString(loc) + (el.getAttribute('data-suffix') || '');
+    });
+  });
+
 });
